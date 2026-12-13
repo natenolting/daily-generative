@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instruction Machine</title>
+<script src="https://cdn.jsdelivr.net/npm/p5@1.11.1/lib/p5.min.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 16px; background: #fafafa; color: #1a1a1a; }
+  #controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
+  label { display: flex; flex-direction: column; font-size: 12px; gap: 4px; }
+  input, select, button, textarea { font: inherit; font-size: 14px; padding: 6px 8px; }
+  input[type=number] { width: 70px; }
+  button { cursor: pointer; }
+  #strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; }
+  #strip img { width: 200px; border: 1px solid #ddd; flex: none; }
+  #stage { display: none; }
+  textarea { width: 100%; max-width: 640px; box-sizing: border-box; }
+  .hint { font-size: 12px; color: #666; }
+</style>
+</head>
+<body>
+
+<div id="controls">
+  <label>Instruction <select id="instr"></select></label>
+  <label>Seed <input id="seed" placeholder="defaults to today"></label>
+  <label>Post no. <input id="postNo" type="number" value="1" min="1"></label>
+  <label>Outputs <input id="slides" type="number" value="4" min="1" max="9"></label>
+  <button id="render">Render</button>
+  <button id="download">Download all</button>
+</div>
+
+<div id="strip"></div>
+<p class="hint">On a phone, long-press a frame to save it.</p>
+<label>Caption <textarea id="caption" rows="7" readonly></textarea></label>
+<div id="stage"></div>
+
+<script>
+// ---------- format ----------
+const W = 1080, H = 1350;          // 4:5 portrait; set H = 1080 for square
+const MARGIN = 90;
+const BG = '#f4f1ea', INK = '#1a1a1a';
+
+// ---------- seeded randomness (same seed -> same image, forever) ----------
+function hashSeed(str) {            // xmur3-style string hash
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  h = Math.imul(h ^ (h >>> 16), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^= h >>> 16) >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function makeRng(seedStr) {
+  const r = mulberry32(hashSeed(seedStr));
+  return {
+    random: r,
+    range: (a, b) => a + r() * (b - a),
+    int: (a, b) => Math.floor(a + r() * (b - a + 1)),
+    pick: arr => arr[Math.floor(r() * arr.length)],
+  };
+}
+
+// ---------- helpers ----------
+// Fill a rectangle with parallel lines at `deg` degrees, `gap` px apart.
+function hatch(p, x0, y0, x1, y1, deg, gap) {
+  const ctx = p.drawingContext;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip();
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const R = Math.hypot(x1 - x0, y1 - y0) / 2;
+  const a = deg * Math.PI / 180;
+  const dx = Math.cos(a), dy = Math.sin(a);   // line direction
+  const nx = -dy, ny = dx;                    // step direction
+  for (let o = -R; o <= R; o += gap) {
+    const px = cx + nx * o, py = cy + ny * o;
+    p.line(px - dx * R, py - dy * R, px + dx * R, py + dy * R);
+  }
+  ctx.restore();
+}
+
+// ---------- the instructions ----------
+// Each one = the text you publish + a function that executes it.
+// The text is the artwork; draw() is your "drafter".
+const INSTRUCTIONS = [
+  {
+    id: 'grid-walk',
+    title: 'Grid walk',
+    text: 'Place points on a grid. From any point, draw a line to a neighboring point not yet visited. When stuck, lift the pen and begin again from an unvisited point. Stop when every point has been visited.',
+    draw(p, rng) {
+      const cols = rng.int(6, 14);
+      const cell = (W - 2 * MARGIN) / (cols - 1);
+      const rows = Math.floor((H - 2 * MARGIN) / cell) + 1;
+      const oy = (H - (rows - 1) * cell) / 2;
+      const pos = (c, r) => [MARGIN + c * cell, oy + r * cell];
+      const visited = new Set();
+      const key = (c, r) => c + ',' + r;
+      const unvisited = () => {
+        const out = [];
+        for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++)
+          if (!visited.has(key(c, r))) out.push([c, r]);
+        return out;
+      };
+      const steps = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
+      p.stroke(INK); p.strokeWeight(rng.range(2, 6)); p.strokeCap(p.ROUND); p.noFill();
+
+      let rest = unvisited();
+      while (rest.length) {
+        let [c, r] = rng.pick(rest);
+        visited.add(key(c, r));
+        const path = [pos(c, r)];
+        while (true) {
+          const next = steps.map(([dc, dr]) => [c + dc, r + dr])
+            .filter(([nc, nr]) => nc >= 0 && nc < cols && nr >= 0 && nr < rows && !visited.has(key(nc, nr)));
+          if (!next.length) break;
+          [c, r] = rng.pick(next);
+          visited.add(key(c, r));
+          path.push(pos(c, r));
+        }
+        if (path.length === 1) { p.point(...path[0]); }
+        else { p.beginShape(); path.forEach(v => p.vertex(...v)); p.endShape(); }
+        rest = unvisited();
+      }
+    }
+  },
+  {
+    id: 'bands',
+    title: 'Bands',
+    text: 'Divide the surface into horizontal bands of unequal height. Fill each band with parallel lines at one of four angles: 0°, 45°, 90°, 135°. No two neighboring bands share an angle.',
+    draw(p, rng) {
+      const n = rng.int(3, 9);
+      const cuts = Array.from({ length: n - 1 }, () => rng.random()).sort((a, b) => a - b);
+      const edges = [0, ...cuts, 1].map(t => MARGIN + t * (H - 2 * MARGIN));
+      const gap = rng.range(10, 22);
+      p.stroke(INK); p.strokeWeight(rng.range(1.5, 3));
+      let prev = -1;
+      for (let i = 0; i < n; i++) {
+        let a; do { a = rng.int(0, 3); } while (a === prev);
+        prev = a;
+        hatch(p, MARGIN, edges[i], W - MARGIN, edges[i + 1], a * 45, gap);
+      }
+    }
+  },
+  {
+    id: 'nearest',
+    title: 'Nearest',
+    text: 'Draw circles of different sizes so that none touch. From the center of each circle, draw a line to the nearest point on the circle closest to it.',
+    draw(p, rng) {
+      const target = rng.int(8, 30);
+      const circles = [];
+      for (let tries = 0; circles.length < target && tries < 5000; tries++) {
+        const r = rng.range(20, 160);
+        const x = rng.range(MARGIN + r, W - MARGIN - r);
+        const y = rng.range(MARGIN + r, H - MARGIN - r);
+        if (circles.every(c => Math.hypot(c.x - x, c.y - y) > c.r + r + 12)) circles.push({ x, y, r });
+      }
+      p.stroke(INK); p.noFill(); p.strokeWeight(3);
+      for (const c of circles) p.circle(c.x, c.y, c.r * 2);
+      p.strokeWeight(1.5);
+      for (const c of circles) {
+        let best = null, bd = Infinity;
+        for (const o of circles) {
+          if (o === c) continue;
+          const d = Math.hypot(o.x - c.x, o.y - c.y) - o.r;
+          if (d < bd) { bd = d; best = o; }
+        }
+        if (!best) continue;
+        const ang = Math.atan2(c.y - best.y, c.x - best.x);
+        p.line(c.x, c.y, best.x + Math.cos(ang) * best.r, best.y + Math.sin(ang) * best.r);
+        p.push(); p.noStroke(); p.fill(INK); p.circle(c.x, c.y, 7); p.pop();
+      }
+    }
+  },
+];
+
+// ---------- slides ----------
+const pad = n => String(n).padStart(3, '0');
+
+function drawCard(p, instr, postNo, seed) {
+  p.background(BG);
+  p.noStroke(); p.fill(INK);
+  p.textFont('Georgia'); p.textAlign(p.LEFT, p.TOP);
+  p.textSize(34); p.textLeading(40);
+  p.text('No. ' + pad(postNo) + ' — ' + instr.title, MARGIN, MARGIN);
+  p.textSize(56); p.textLeading(78);
+  p.text(instr.text, MARGIN, MARGIN + 140, W - 2 * MARGIN, H - 2 * MARGIN - 260);
+  p.textSize(26); p.fill('#777');
+  p.text('seed ' + seed, MARGIN, H - MARGIN - 30);
+}
+
+function drawFooter(p, postNo, i, n) {
+  p.push();
+  p.noStroke(); p.fill('#777');
+  p.textFont('Georgia'); p.textSize(24); p.textAlign(p.RIGHT, p.BOTTOM);
+  p.text(`No. ${pad(postNo)} · ${i}/${n}`, W - MARGIN, H - 30);
+  p.pop();
+}
+
+function makeCaption(instr, postNo, seed, n) {
+  return `No. ${pad(postNo)} — ${instr.title}
+
+"${instr.text}"
+
+Executed ${n} times · seed ${seed}
+
+#generativeart #creativecoding #p5js #instructionart`;
+}
+
+// ---------- app ----------
+const $ = id => document.getElementById(id);
+let P, cnv, frames = [];
+
+INSTRUCTIONS.forEach(i => {
+  const o = document.createElement('option');
+  o.value = i.id; o.textContent = i.title;
+  $('instr').appendChild(o);
+});
+
+function renderAll() {
+  const instr = INSTRUCTIONS.find(i => i.id === $('instr').value);
+  const postNo = Math.max(1, +$('postNo').value || 1);
+  const seed = $('seed').value.trim() || new Date().toLocaleDateString('en-CA');
+  const n = Math.min(9, Math.max(1, +$('slides').value || 4));
+
+  frames = [];
+  drawCard(P, instr, postNo, seed);
+  frames.push(cnv.elt.toDataURL('image/png'));
+
+  for (let i = 1; i <= n; i++) {
+    const rng = makeRng(`${seed}:${instr.id}:${i}`);
+    P.push(); P.background(BG); instr.draw(P, rng); P.pop();
+    drawFooter(P, postNo, i, n);
+    frames.push(cnv.elt.toDataURL('image/png'));
+  }
+
+  const strip = $('strip'); strip.innerHTML = '';
+  frames.forEach(src => { const img = new Image(); img.src = src; strip.appendChild(img); });
+  $('caption').value = makeCaption(instr, postNo, seed, n);
+}
+
+$('render').onclick = renderAll;
+$('download').onclick = async () => {
+  const postNo = pad(Math.max(1, +$('postNo').value || 1));
+  for (let i = 0; i < frames.length; i++) {
+    const a = document.createElement('a');
+    a.href = frames[i];
+    a.download = `post-${postNo}-${String(i).padStart(2, '0')}.png`;
+    a.click();
+    await new Promise(r => setTimeout(r, 300));
+  }
+};
+
+new p5(p => {
+  p.setup = () => {
+    p.pixelDensity(1);
+    cnv = p.createCanvas(W, H);
+    cnv.parent('stage');
+    p.noLoop();
+    P = p;
+    renderAll();
+  };
+});
+</script>
+</body>
+</html>
