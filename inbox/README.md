@@ -1,0 +1,30 @@
+# Inbox
+
+Drop new instructions here, one Markdown file each. The weekly drafting run picks up every file in this folder (except this README), writes a `draw()` for it, renders test frames, and opens a pull request for you to review.
+
+## File format
+
+Name the file with a short slug, which becomes the instruction's id, e.g. `inbox/arcs-from-corners.md`:
+
+```markdown
+# Arcs from corners
+
+> Arcs from the four corners, each a different radius, not touching.
+
+Notes: keep it sparse. Black on white. Lines should feel hand-drawn, slightly wobbly.
+
+Credit: Instruction by Sol LeWitt
+```
+
+- **`# Title`**: optional. The drafter names it if you leave it out.
+- **`> quote`**: required. The instruction exactly as it should appear on the card and in the caption. Vague is fine; the drafter makes the open decisions.
+- **`Notes:`**: optional, never published. Mood, colours, constraints, things to avoid.
+- **`Credit:`**: optional. Shown on the card and in the caption, for instructions that aren't yours.
+
+## What happens next
+
+1. The drafting run moves your file to `instructions/<slug>.md` and adds `instructions/<slug>.js`.
+2. It commits test renders under `review/<slug>/` and opens a PR describing the choices it made.
+3. You merge it, or comment on the PR (e.g. "redraft: fewer lines, more overlap") and the next run revises it.
+
+Once merged, an instruction is frozen: its code doesn't change, so every seed keeps rendering the same image.
