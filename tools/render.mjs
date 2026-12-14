@@ -12,11 +12,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { createManifest, gitProvenance } from './manifest.mjs';
+import { contactSheet } from './contact-sheet.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { values, positionals } = parseArgs({
   options: {
     list: { type: 'boolean' },
+    'contact-sheet': { type: 'boolean', default: false },
+    columns: { type: 'string', default: '3' },
     seeds: { type: 'string', default: '6' },
     seed: { type: 'string', default: 'test' },
     post: { type: 'string', default: '1' },
@@ -27,6 +30,9 @@ const { values, positionals } = parseArgs({
 if (positionals.length > 1 || (values.list && positionals.length))
   throw new Error('Supply one instruction ID or --list');
 const id = positionals[0];
+const columns = Number(values.columns);
+if (!Number.isInteger(columns) || columns < 2 || columns > 5)
+  throw new Error('--columns must be an integer from 2 to 5');
 const n = Number(values.seeds);
 const seed = values.seed;
 const postNo = Number(values.post);
@@ -72,6 +78,10 @@ const files = result.frames.map((url, i) => ({
   bytes: Buffer.from(url.split(',')[1], 'base64'),
 }));
 files.push({ name: 'caption.txt', bytes: Buffer.from(result.caption + '\n') });
+if (values['contact-sheet']) {
+  const url = await contactSheet(page, result.frames, { title: instruction.title, seed, post: postNo, columns });
+  files.push({ name: 'contact-sheet.png', bytes: Buffer.from(url.split(',')[1], 'base64') });
+}
 const manifest = createManifest({
   instruction, post: postNo, seed, variations: n, source,
   browser: browser.version(), files,
