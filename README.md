@@ -141,3 +141,15 @@ npm run print -- archive/post-001 --out renders/print-001 --scale 5
 ```
 
 The print renderer first checks that the standard render reproduces every archived PNG byte-for-byte in the current browser environment. It then re-executes the same instruction and seed in an isolated high-density canvas, rather than upscaling the Instagram image. Original archives remain unchanged. Scale 2–5 produces 2160 × 2700 through 5400 × 6750 pixel PNGs with the same 4:5 composition. At 300 pixels per inch, scale 5 supports an 18 × 22.5 inch print, or a 16 × 20 inch print at 337.5 pixels per inch. The output includes the card, executions and a separate checksum manifest. Specify physical print size with the print provider; PNG resolution metadata is not set to 300 PPI. Inspect the high-resolution result before printing; rasterization and fonts can differ at higher densities. No CMYK conversion, custom ICC profile or bleed is applied.
+
+## SVG vector exports
+
+From a clean checkout, export the artwork executions of an archived post:
+
+```sh
+npm run vector -- archive/post-001 --out renders/vector-001
+```
+
+The exporter verifies that the standard render reproduces the archived PNGs before re-executing the same seeds through a limited vector adapter. Grid Walk, Bands and Nearest are supported. The output contains native SVG lines, circles, polylines and clip paths with a 1080 × 1350 viewBox, plus a separate provenance/checksum manifest. The artwork background is retained; instruction cards and publication footers are intentionally omitted. No raster tracing or embedded PNGs are used. Unsupported instructions fail instead of silently dropping drawing operations. The standard renderer and approved instruction files remain unchanged.
+
+Inspect SVGs against their archived artwork before printing. Stroke rasterization can differ between p5 and SVG; exact visual equivalence is not yet established. For pen plotters, remove the background rectangle and flatten clipping paths as required by the plotter software; these are editable artwork files, not machine-ready toolpaths.
