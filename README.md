@@ -131,3 +131,13 @@ Live publishing is deliberately not implemented yet. It requires JPEG delivery c
 The Regression tests workflow runs on pull requests and pushes to main using Node 22 and the locked Playwright dependency. It checks out full Git history for the historical artwork comparison, installs Chromium, runs all regression tests, and smoke-tests rendering, contact sheets, archive verification, queueing and offline Instagram planning. Smoke-test images are available as a short-lived Actions artifact. No production archive, publishing credentials or live publication is involved.
 
 Review the workflow result before merging. A successful run is evidence for that runner environment, not a guarantee of identical images across all browsers and operating systems. Consider making the regression job a required status check in GitHub branch protection after its first successful run.
+
+## Fine-art print exports
+
+From a clean checkout, export an archived artwork to a fresh directory:
+
+```sh
+npm run print -- archive/post-001 --out renders/print-001 --scale 5
+```
+
+The print renderer first checks that the standard render reproduces every archived PNG byte-for-byte in the current browser environment. It then re-executes the same instruction and seed in an isolated high-density canvas, rather than upscaling the Instagram image. Original archives remain unchanged. Scale 2–5 produces 2160 × 2700 through 5400 × 6750 pixel PNGs with the same 4:5 composition. At 300 pixels per inch, scale 5 supports an 18 × 22.5 inch print, or a 16 × 20 inch print at 337.5 pixels per inch. The output includes the card, executions and a separate checksum manifest. Specify physical print size with the print provider; PNG resolution metadata is not set to 300 PPI. Inspect the high-resolution result before printing; rasterization and fonts can differ at higher densities. No CMYK conversion, custom ICC profile or bleed is applied.
