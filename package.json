@@ -10,7 +10,8 @@
     "publication": "node tools/publish.mjs",
     "instagram": "node tools/instagram.mjs",
     "print": "node tools/print.mjs",
-    "vector": "node tools/vector.mjs"
+    "vector": "node tools/vector.mjs",
+    "gallery": "node tools/gallery.mjs"
   },
   "devDependencies": {
     "playwright": "1.50.0"
