@@ -51,8 +51,10 @@ Rules for `draw(p, rng)`:
 
 1. `git pull`. If `inbox/` has no `.md` files besides `README.md` and no open `draft/*` PR has an unaddressed comment from Nate, stop: no branch, no PR.
 2. Address redraft comments on open `draft/*` PRs first: revise on that PR's branch, re-render, push, reply to the comment summarising the change.
-3. For new inbox files: create branch `draft/YYYY-MM-DD` from `main`. Delete any `review/` folders for instructions already merged to `main`. For each inbox file:
+3. Run `npm run inbox:validate` before drafting. Report malformed notes to Nate; do not silently rewrite them. For new valid inbox files: create branch `draft/YYYY-MM-DD` from `main`. Delete any `review/` folders for instructions already merged to `main`. For each inbox file:
    - `git mv inbox/<id>.md instructions/<id>.md`, write `instructions/<id>.js`, add its `<script>` line inside the markers in `index.html`.
    - Render six executions using `--seeds 6 --out review --contact-sheet` into `review/<id>/` (use a fresh directory for redrafts and replace obsolete review files only after successful rendering). **Look at the contact-sheet.png and full-size frames as needed.** If any seed is empty, degenerate, clipped, or breaks the instruction, fix and re-render.
-4. Commit, push, open one PR titled `Draft: <titles>`. Body per instruction: the text, the interpretation choices, what `rng` varies, a contact sheet link, and image links of the form `https://github.com/natenolting/daily-generative/blob/<branch>/review/<id>/01.png?raw=true`.
+4. Use `.github/PULL_REQUEST_TEMPLATE/draft.md` for review evidence and the approval checklist. Commit, push, open one PR titled `Draft: <titles>`. Body per instruction: the text, the interpretation choices, what `rng` varies, a contact sheet link, and image links of the form `https://github.com/natenolting/daily-generative/blob/<branch>/review/<id>/01.png?raw=true`.
 5. Never merge, never push to `main`, never edit merged instructions unless Nate asks. Merged code is frozen.
+
+After Nate merges an artwork, use a separate preservation PR to append an entry to `additional` in `tests/history-baseline.json` with the merged commit, new instruction blob hashes, review seeds, post number and variation count (same fields as the original baseline). Never replace the original baseline to make tests pass.

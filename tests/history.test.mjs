@@ -10,10 +10,11 @@ import { chromium } from 'playwright';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const baseline = JSON.parse(await readFile(new URL('./history-baseline.json', import.meta.url), 'utf8'));
+const baselines = [baseline, ...(baseline.additional || [])];
 const git = args => execFileSync('git', args, { cwd: root, maxBuffer: 20 * 1024 * 1024 });
 
 test('approved instruction sources retain their original Git blob hashes', async () => {
-  for (const [file, expected] of Object.entries(baseline.instructions)) {
+  for (const baseline of baselines) for (const [file, expected] of Object.entries(baseline.instructions)) {
     const bytes = await readFile(path.join(root, file));
     const actual = createHash('sha1')
       .update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
@@ -22,10 +23,13 @@ test('approved instruction sources retain their original Git blob hashes', async
 });
 
 test('historical artwork matches archived source in the same browser', async () => {
+  for (const baseline of baselines) {
   const dir = await mkdtemp(path.join(tmpdir(), 'daily-generative-baseline-'));
   let browser;
   try {
-    const files = ['index.html', 'lib/p5.min.js', ...Object.keys(baseline.instructions)];
+    // Restore the complete historical tree of browser assets, including catalog metadata.
+    const files = git(['ls-tree', '-r', '--name-only', baseline.commit]).toString('utf8').trim().split('\n')
+      .filter(file => file === 'index.html' || /^(lib|instructions)\//.test(file));
     for (const file of files) {
       const bytes = git(['show', baseline.commit + ':' + file]);
       const target = path.join(dir, file);
@@ -58,5 +62,6 @@ test('historical artwork matches archived source in the same browser', async () 
   } finally {
     try { await browser?.close(); }
     finally { await rm(dir, { recursive: true, force: true }); }
+  }
   }
 });
