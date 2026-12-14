@@ -3,7 +3,7 @@
 //   node tools/render.mjs <instruction-id> [--seeds 6] [--seed test] [--post 1] [--out renders/test]
 //   node tools/render.mjs --list
 //
-// Writes <out>/<id>/00-card.png, 01.png ... and caption.txt.
+// Writes <out>/<id>/00-card.png, 01.png ... caption.txt and manifest.json (use a fresh output directory).
 // Set CHROME_PATH to use a specific Chrome/Chromium binary.
 
 import { chromium } from 'playwright';
@@ -11,6 +11,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { createManifest, gitProvenance } from './manifest.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { values, positionals } = parseArgs({
@@ -37,6 +38,7 @@ if (!seed.trim()) throw new Error('--seed must not be empty');
 if (!values.out.trim()) throw new Error('--out must not be empty');
 const out = path.resolve(root, values.out);
 
+const source = gitProvenance(root);
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 try {
 const page = await browser.newPage();
@@ -61,12 +63,25 @@ const ms = Date.now() - t0;
 
 if (errors.length) throw new Error('Browser errors:\n' + errors.join('\n'));
 const dir = path.join(out, id);
-await mkdir(dir, { recursive: true });
-for (const [i, url] of result.frames.entries()) {
-  const name = i === 0 ? '00-card.png' : String(i).padStart(2, '0') + '.png';
-  await writeFile(path.join(dir, name), Buffer.from(url.split(',')[1], 'base64'));
+const instruction = await page.evaluate(id => {
+  const { title, text, credit } = INSTRUCTIONS.find(i => i.id === id);
+  return { id, title, text, credit: credit ?? null };
+}, id);
+const files = result.frames.map((url, i) => ({
+  name: i === 0 ? '00-card.png' : String(i).padStart(2, '0') + '.png',
+  bytes: Buffer.from(url.split(',')[1], 'base64'),
+}));
+files.push({ name: 'caption.txt', bytes: Buffer.from(result.caption + '\n') });
+const manifest = createManifest({
+  instruction, post: postNo, seed, variations: n, source,
+  browser: browser.version(), files,
+});
+await mkdir(out, { recursive: true });
+await mkdir(dir); // refuse to overwrite an existing render or publication record
+for (const { name, bytes } of files) {
+  await writeFile(path.join(dir, name), bytes);
 }
-await writeFile(path.join(dir, 'caption.txt'), result.caption + '\n');
+await writeFile(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 console.log(`${id}: ${result.frames.length} frames in ${ms} ms -> ${path.relative(root, dir)}`);
 }
 } finally {
