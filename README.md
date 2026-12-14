@@ -153,3 +153,23 @@ npm run vector -- archive/post-001 --out renders/vector-001
 The exporter verifies that the standard render reproduces the archived PNGs before re-executing the same seeds through a limited vector adapter. Grid Walk, Bands and Nearest are supported. The output contains native SVG lines, circles, polylines and clip paths with a 1080 × 1350 viewBox, plus a separate provenance/checksum manifest. The artwork background is retained; instruction cards and publication footers are intentionally omitted. No raster tracing or embedded PNGs are used. Unsupported instructions fail instead of silently dropping drawing operations. The standard renderer and approved instruction files remain unchanged.
 
 Inspect SVGs against their archived artwork before printing. Stroke rasterization can differ between p5 and SVG; exact visual equivalence is not yet established. For pen plotters, remove the background rectangle and flatten clipping paths as required by the plotter software; these are editable artwork files, not machine-ready toolpaths.
+
+## Public gallery
+
+The public exhibition is separate from the private drafting studio. Select each approved execution explicitly in a private `archive/gallery-selection.json` file:
+
+```json
+[
+  {"post": 1, "execution": 2, "medium": "Creative code, p5.js"}
+]
+```
+
+Then run:
+
+```sh
+npm run gallery -- --selection archive/gallery-selection.json --out gallery-dist
+```
+
+Open the generated index.html for local review. Each work displays the selected archived image, the original instruction verbatim, and the medium you supply. The gallery is ordered newest post number first, with execution order within each post. It uses no JavaScript or external resources. Only the generated directory is intended for public hosting, never the repository root or archive. Export to a new directory for each revision; an existing output directory is rejected.
+
+The selection is explicit public-release approval, independent of Instagram publication. No seed fields, instruction cards, captions, contact sheets, manifests, source code, notes or unselected images are copied. Selected PNGs are copied unchanged, including any visible footer or embedded metadata; inspect images and instruction/medium text for anything you do not wish to disclose before deploying. No hosting or deployment is configured by this command. The selection and default generated output are gitignored. Keep required third-party attribution in the public medium text where appropriate, or do not select the work until attribution is resolved.
