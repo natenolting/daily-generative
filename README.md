@@ -55,3 +55,9 @@ The headless renderer writes the PNGs, caption and `manifest.json` under `render
 The manifest records the original instruction text, seed, post number, execution count, renderer/schema versions, Git commit and dirty status, browser and Node environment, and SHA-256 hashes of each exported file. Preserve the complete folder outside the gitignored renders directory when archiving an approved work. Publication fields start as unpublished and are not updated automatically. A dirty or unknown Git state is not a reproducible source reference. Fonts, OS and browser differences can still affect pixels; retain the original images.
 
 Renderer version 1.0.0 identifies the initial archival format's rendering baseline. Bump the renderer version when shared drawing behavior changes; use the Git commit to identify the exact source. Browser-only downloads do not yet include a manifest.
+
+## Historical artwork regression
+
+The tests also verify the three original instruction files against their frozen Git blob hashes and compare their cards, captions and four executions for three seeds against the archived source revision in `tests/history-baseline.json`. Both versions render in the same browser on the same machine, so the comparison detects changes to shared drawing behavior without requiring platform-specific PNG fixtures.
+
+Run `npm test` from a Git checkout containing the recorded commit (fetch full history if using a shallow clone). Do not refresh the baseline merely to make a failing test pass. Investigate differences and preserve old rendering behavior; intentional changes require the artist's approval. New approved instructions should be added to the frozen-source registry and given their own historical baseline as the collection grows. The initial registry covers only the original three instructions. Preserve actual published PNGs separately; the comparison does not guarantee identical pixels across browser/OS versions.
