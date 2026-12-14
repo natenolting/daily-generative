@@ -226,3 +226,18 @@ test('loading a bookmarked seed clears incompatible instruction filters', async 
   assert.equal(await page.locator('#seed').inputValue(), 'filter-bookmark');
   await entry.getByRole('button', { name: 'Remove', exact: true }).click();
 });
+
+test('high-density print rendering is deterministic and leaves standard output unchanged', async () => {
+  const args = ['bands', 1, 'print-test', 1];
+  const normal = await page.evaluate(args => renderFrames(...args), args);
+  const print = await page.evaluate(args => renderPrintFrames(...args, 2), args);
+  const repeat = await page.evaluate(args => renderPrintFrames(...args, 2), args);
+  assert.deepEqual(repeat, print);
+  assert.equal(print.caption, normal.caption);
+  for (const frame of print.frames) {
+    const bytes = Buffer.from(frame.split(',')[1], 'base64');
+    assert.equal(bytes.readUInt32BE(16), 2160);
+    assert.equal(bytes.readUInt32BE(20), 2700);
+  }
+  assert.deepEqual(await page.evaluate(args => renderFrames(...args), args), normal);
+});
