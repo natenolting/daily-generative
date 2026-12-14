@@ -69,3 +69,7 @@ Run `npm run render -- bands --seeds 6 --out review --contact-sheet` to generate
 ## Drafting studio preview
 
 Open `index.html` and render an instruction. Select a thumbnail or use Previous / Next to browse frames. Inspect at full size opens the original 1080 × 1350 PNG in a scrollable dialog. Download frame saves the selected original PNG; Download all saves the entire rendered carousel. Downloads use the last successful render, not unsaved control changes. The layout stacks on narrow screens.
+
+## Seed exploration
+
+Random seed enters a new seed without replacing the current render. Explore four seeds compares the first execution of four randomly generated seeds for the selected instruction, post and output count. Choose Use seed to render the complete carousel, or Bookmark to save its settings. Bookmark rendered seed saves the last successful render, even if controls have changed. Bookmarks retain instruction, seed, post and output count in local browser storage (up to 100); they are not synced or archival records. If storage is unavailable, bookmarks last only for the current session.

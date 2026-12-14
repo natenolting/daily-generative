@@ -162,3 +162,33 @@ test('studio fits a narrow mobile viewport', async () => {
     assert.equal(await page.locator('#preview').isVisible(), true);
   } finally { if (original) await page.setViewportSize(original); }
 });
+
+test('seed exploration preserves active render and loads a reproducible candidate', async () => {
+  await page.locator('#instr').selectOption('bands');
+  await page.locator('#postNo').fill('21');
+  await page.locator('#slides').fill('2');
+  await page.locator('#seed').fill('original');
+  await page.locator('#render').click();
+  const preview = await page.locator('#preview').getAttribute('src');
+  const caption = await page.locator('#caption').inputValue();
+  await page.locator('#explore-seeds').click();
+  assert.equal(await page.locator('#seed-candidates .candidate').count(), 4);
+  assert.equal(await page.locator('#preview').getAttribute('src'), preview);
+  assert.equal(await page.locator('#caption').inputValue(), caption);
+  const candidate = page.locator('#seed-candidates .candidate').first();
+  const seed = await candidate.locator('p').innerText();
+  const image = await candidate.locator('img').getAttribute('src');
+  await candidate.getByRole('button', { name: 'Use seed' }).click();
+  assert.equal(await page.locator('#seed').inputValue(), seed);
+  await page.locator('#next').click();
+  assert.equal(await page.locator('#preview').getAttribute('src'), image);
+  await page.locator('#bookmark-current').click();
+  assert.match(await page.locator('#bookmarks').innerText(), new RegExp(seed));
+  await page.locator('#seed').fill('another');
+  await page.locator('#render').click();
+  await page.locator('#bookmarks').getByRole('button', { name: 'Load', exact: true }).last().click();
+  assert.equal(await page.locator('#seed').inputValue(), seed);
+  await page.locator('#bookmarks').getByRole('button', { name: 'Remove', exact: true }).last().click();
+  await page.locator('#random-seed').click();
+  assert.match(await page.locator('#seed').inputValue(), /^[0-9a-f]{16}$/);
+});
