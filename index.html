@@ -277,6 +277,45 @@ function renderFrames(id, postNo, seed, n) {
 }
 window.renderFrames = renderFrames;
 
+// Render at higher pixel density without changing logical coordinates or seed.
+// Use a separate p5 instance so the normal carousel renderer is untouched.
+window.renderPrintFrames = async function (id, postNo, seed, n, scale) {
+  if (!Number.isInteger(scale) || scale < 2 || scale > 5)
+    throw new Error('Print scale must be an integer from 2 to 5');
+  const instr = INSTRUCTIONS.find(i => i.id === id);
+  if (!instr || !Number.isSafeInteger(postNo) || postNo < 1 ||
+      !Number.isInteger(n) || n < 1 || n > 9 || typeof seed !== 'string' || !seed.trim())
+    throw new Error('Invalid print render parameters');
+  return new Promise((resolve, reject) => {
+    new p5(p => {
+      p.setup = () => {
+        try {
+          p.pixelDensity(scale);
+          const canvas = p.createCanvas(W, H);
+          canvas.parent('stage');
+          p.noLoop();
+          const frames = [];
+          drawCard(p, instr, postNo, seed);
+          frames.push(canvas.elt.toDataURL('image/png'));
+          for (let i = 1; i <= n; i++) {
+            const rng = makeRng(seed + ':' + instr.id + ':' + i);
+            p.push();
+            try {
+              p.background(instr.bg || BG);
+              if (instr.ink !== undefined) { p.stroke(instr.ink); p.fill(instr.ink); }
+              instr.draw(p, rng);
+            } finally { p.pop(); }
+            drawFooter(p, postNo, i, n);
+            frames.push(canvas.elt.toDataURL('image/png'));
+          }
+          resolve({ frames, caption: makeCaption(instr, postNo, seed, n) });
+        } catch (error) { reject(error); }
+        finally { p.remove(); }
+      };
+    });
+  });
+};
+
 // ---------- page UI ----------
 const $ = id => document.getElementById(id);
 let current = null;
