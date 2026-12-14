@@ -103,3 +103,17 @@ npm run queue -- remove 2
 ```
 
 An unscheduled entry is queued; a timestamped entry is scheduled until its due time. Timestamps require an explicit timezone and are normalized to UTC. Remove and re-add an entry to change its schedule. Duplicate queue entries are rejected, and each entry is bound to the verified archive manifest checksum. Removing an entry does not delete the artwork. Queue files live in the archive's local `queue/` folder and should be backed up along with artwork packages. The queue is a manual planning aid: it does not run a scheduler, send notifications or publish anything to Instagram. Published-post tracking is a separate feature.
+
+## Publication tracking
+
+Use the next available archive number when preparing a new artwork:
+
+```sh
+npm run publication -- next
+npm run publication -- record 1 https://www.instagram.com/p/EXAMPLE/ 2026-12-14T10:00:00-06:00
+npm run publication -- history
+```
+
+The example URL is a placeholder; supply the actual Instagram permalink after manually publishing. The optional timestamp defaults to the current time. The next-number command returns the largest archived post number plus one (or 1 for an empty archive), not a reservation; use the number when rendering. Recording a publication creates a separate immutable record bound to the original manifest checksum. The archive listing displays the publication record and active queue listings exclude published entries without deleting their original queue records. The original manifest and artwork bytes remain unchanged. Back up the archive's published/ directory along with the rest of the archive.
+
+This is a single-user manual workflow. Duplicate post records and duplicate normalized Instagram URLs are rejected during sequential use. Use a filesystem supporting hard links for the atomic record creation. The command validates URL format, not whether a post actually exists on Instagram; it never publishes or contacts Instagram.

@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { verifyPackage } from './archive.mjs';
 import { sha256 } from './manifest.mjs';
+import { readPublication } from './publication-record.mjs';
 
 function postKey(post) {
   if (!Number.isSafeInteger(post) || post < 1) throw new Error('Post must be a positive integer');
@@ -27,12 +28,13 @@ async function archived(root, post) {
   const { manifest, files } = await verifyPackage(path.join(root, postKey(post)));
   if (manifest.post !== post) throw new Error('Archive post number mismatch');
   if (manifest.publication?.status !== 'unpublished') throw new Error('Post is not unpublished');
-  return { manifest, hash: sha256(files.get('manifest.json')) };
+  return { manifest, hash: sha256(files.get('manifest.json')), published: await readPublication(root, post, files.get('manifest.json')) };
 }
 
 export async function enqueue(root, post, scheduledAt = null) {
   const schedule = scheduleDate(scheduledAt);
-  const { manifest, hash } = await archived(root, post);
+  const { manifest, hash, published } = await archived(root, post);
+  if (published) throw new Error('Post already published');
   const entry = {
     schemaVersion: 1, post, instruction: manifest.instruction.id, title: manifest.instruction.title,
     manifestSha256: hash, queuedAt: new Date().toISOString(), scheduledAt: schedule,
@@ -53,7 +55,8 @@ export async function listQueue(root, { dueOnly = false, now = new Date() } = {}
     if (entry.schemaVersion !== 1 || name !== postKey(entry.post) + '.json' ||
         scheduleDate(entry.scheduledAt) !== entry.scheduledAt)
       throw new Error('Invalid queue entry: ' + name);
-    const { hash } = await archived(root, entry.post);
+    const { hash, published } = await archived(root, entry.post);
+    if (published) continue;
     if (entry.manifestSha256 !== hash) throw new Error('Archived manifest changed: ' + name);
     const due = entry.scheduledAt !== null && Date.parse(entry.scheduledAt) <= now.valueOf();
     if (!dueOnly || due) entries.push({ ...entry, status: entry.scheduledAt === null ? 'queued' : due ? 'due' : 'scheduled' });
