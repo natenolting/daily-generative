@@ -40,7 +40,7 @@ Constants available: `W`, `H`, `MARGIN`, `BG`, `INK`, and the `hatch()` helper.
 
 ## Rendering regression tests
 
-Run `npm install` and `npx playwright install chromium`, then `npm test`. Set `CHROME_PATH` to use an existing Chrome/Chromium executable instead. The tests check PNG dimensions, repeated seed determinism, variation, registration and cross-instruction state isolation for the three original instructions. These are within-environment comparisons, not a historical golden-image baseline. Commit the npm-generated lockfile once installation has been verified; use `npm ci` thereafter.
+Run `npm ci` and `npx playwright install chromium`, then `npm test`. Set `CHROME_PATH` to use an existing Chrome/Chromium executable instead. The tests check PNG dimensions, repeated seed determinism, variation, registration and cross-instruction state isolation for the three original instructions. These are within-environment comparisons, not a historical golden-image baseline. Keep the committed lockfile in sync with package.json and use `npm ci` for reproducible installations.
 
 ## Archival renders
 
@@ -125,3 +125,9 @@ Run `npm run instagram -- plan 1` for an archived, explicitly queued post. Sched
 Planned integration uses [Instagram API with Instagram Login](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/) for a professional account, with the basic and content publishing permissions. Set `INSTAGRAM_API_VERSION`, `INSTAGRAM_ACCOUNT_ID` and `INSTAGRAM_ACCESS_TOKEN` through your environment or secret manager when preparing for live integration. Never commit tokens or place them in browser code. The preflight only checks configuration presence/format, not token validity. Local .env files are ignored, but not automatically loaded.
 
 Live publishing is deliberately not implemented yet. It requires JPEG delivery copies, accessible HTTPS image hosting, verified API permissions, container readiness handling, an explicit publish authorization and durable reconciliation of ambiguous network results before retrying. Keep the original archived PNGs unchanged. Test with a dedicated account before enabling live publication. The preflight is not a guarantee of API acceptance.
+
+## Continuous integration
+
+The Regression tests workflow runs on pull requests and pushes to main using Node 22 and the locked Playwright dependency. It checks out full Git history for the historical artwork comparison, installs Chromium, runs all regression tests, and smoke-tests rendering, contact sheets, archive verification, queueing and offline Instagram planning. Smoke-test images are available as a short-lived Actions artifact. No production archive, publishing credentials or live publication is involved.
+
+Review the workflow result before merging. A successful run is evidence for that runner environment, not a guarantee of identical images across all browsers and operating systems. Consider making the regression job a required status check in GitHub branch protection after its first successful run.

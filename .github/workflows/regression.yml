@@ -1,0 +1,43 @@
+name: Regression tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Render and archive smoke test
+        run: |
+          export DAILY_GENERATIVE_ARCHIVE="$RUNNER_TEMP/daily-archive"
+          npm run render -- bands --seed ci-smoke --post 1 --seeds 2 --out renders/ci-smoke --contact-sheet
+          npm run archive -- add renders/ci-smoke/bands
+          npm run archive -- verify "$DAILY_GENERATIVE_ARCHIVE/post-001"
+          npm run queue -- add 1
+          npm run instagram -- plan 1
+          npm run publication -- next
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artwork-smoke-test
+          path: renders/ci-smoke/
+          if-no-files-found: ignore
+          retention-days: 7

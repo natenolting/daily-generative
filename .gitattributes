@@ -1,0 +1,2 @@
+# Preserve byte-level instruction source hashes across operating systems.
+/instructions/*.js text eol=lf
