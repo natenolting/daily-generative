@@ -73,3 +73,7 @@ Open `index.html` and render an instruction. Select a thumbnail or use Previous 
 ## Seed exploration
 
 Random seed enters a new seed without replacing the current render. Explore four seeds compares the first execution of four randomly generated seeds for the selected instruction, post and output count. Choose Use seed to render the complete carousel, or Bookmark to save its settings. Bookmark rendered seed saves the last successful render, even if controls have changed. Bookmarks retain instruction, seed, post and output count in local browser storage (up to 100); they are not synced or archival records. If storage is unavailable, bookmarks last only for the current session.
+
+## Instruction library
+
+Search by instruction ID, title, original text, credit or category, and narrow results using the category selector. Search terms are matched together with the selected category. Filtering does not replace the last successful render. Loading a bookmarked seed clears filters so the saved instruction is available. Categories live separately in `instructions/catalog.js` to avoid editing frozen artwork; instructions without a catalog entry appear as Uncategorized.
