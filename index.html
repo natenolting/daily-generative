@@ -6,34 +6,79 @@
 <title>Instruction Machine</title>
 <script src="lib/p5.min.js"></script>
 <style>
-  body { font-family: system-ui, sans-serif; margin: 16px; background: #fafafa; color: #1a1a1a; }
-  #controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
-  label { display: flex; flex-direction: column; font-size: 12px; gap: 4px; }
-  input, select, button, textarea { font: inherit; font-size: 14px; padding: 6px 8px; }
-  input[type=number] { width: 70px; }
-  button { cursor: pointer; }
-  #strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; }
-  #strip img { width: 200px; border: 1px solid #ddd; flex: none; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f4f2ee; color: #1a1a1a; }
+  main { max-width: 1200px; margin: auto; padding: 24px; }
+  h1 { font: 32px Georgia, serif; margin: 0 0 8px; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  .hint { font-size: 13px; color: #555; }
+  .studio { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .panel { background: white; border: 1px solid #ddd8cf; border-radius: 8px; padding: 16px; min-width: 0; }
+  #controls { display: grid; gap: 12px; }
+  label { display: flex; flex-direction: column; font-size: 13px; gap: 4px; }
+  input, select, button, textarea { font: inherit; font-size: 14px; padding: 8px; min-width: 0; }
+  button { cursor: pointer; background: white; border: 1px solid #aaa; border-radius: 4px; color: #222; }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #416a8c; outline-offset: 2px; }
+  #render { background: #222; color: white; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  #strip { display: flex; gap: 8px; overflow-x: auto; padding: 6px 4px; }
+  #strip button { flex: 0 0 80px; padding: 3px; font-size: 11px; }
+  #strip button[aria-pressed=true] { border: 2px solid #222; padding: 2px; }
+  #strip img { width: 100%; display: block; margin-bottom: 4px; }
+  #preview { display: block; width: auto; max-width: 100%; max-height: 68vh; margin: 0 auto; object-fit: contain; }
+  #preview[hidden] { display: none; }
+  #preview-wrap { background: #eae7e0; padding: 12px; margin: 12px 0; }
+  #frame-label { flex: 1; font-size: 13px; }
   #stage { display: none; }
-  textarea { width: 100%; max-width: 640px; box-sizing: border-box; }
-  .hint { font-size: 12px; color: #666; }
+  textarea { width: 100%; resize: vertical; }
+  dialog { max-width: 95vw; max-height: 95vh; padding: 12px; border: 1px solid #888; }
+  dialog::backdrop { background: #000b; }
+  #full-image { display: block; width: 1080px; max-width: none; height: auto; }
+  #full-scroll { max-height: 80vh; max-width: 85vw; overflow: auto; margin-top: 8px; }
+  @media (max-width: 720px) { main { padding: 12px; } .studio { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 </style>
 </head>
 <body>
 
-<div id="controls">
-  <label>Instruction <select id="instr"></select></label>
-  <label>Seed <input id="seed" placeholder="defaults to today"></label>
-  <label>Post no. <input id="postNo" type="number" value="1" min="1"></label>
-  <label>Outputs <input id="slides" type="number" value="4" min="1" max="9"></label>
-  <button id="render">Render</button>
-  <button id="download" disabled>Download all</button>
-</div>
-
-<p id="status" role="status" aria-live="polite"></p>
-<div id="strip"></div>
-<p class="hint">On a phone, long-press a frame to save it.</p>
-<label>Caption <textarea id="caption" rows="7" readonly></textarea></label>
+<main>
+  <h1>Daily Generative</h1>
+  <p class="hint">Instruction machine · Drafting studio</p>
+  <div class="studio">
+    <section class="panel" aria-label="Rendering controls">
+      <h2>Render</h2>
+      <div id="controls">
+        <label>Instruction <select id="instr"></select></label>
+        <label>Seed <input id="seed" placeholder="defaults to today"></label>
+        <label>Post no. <input id="postNo" type="number" value="1" min="1"></label>
+        <label>Outputs <input id="slides" type="number" value="4" min="1" max="9"></label>
+        <button id="render">Render</button>
+        <button id="download" disabled>Download all</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <label>Caption <textarea id="caption" rows="10" readonly></textarea></label>
+    </section>
+    <section class="panel" aria-label="Artwork preview">
+      <h2 id="preview-title">Artwork preview</h2>
+      <div class="actions">
+        <button id="prev" disabled aria-label="Previous frame">Previous</button>
+        <span id="frame-label" role="status"></span>
+        <button id="next" disabled aria-label="Next frame">Next</button>
+      </div>
+      <div id="preview-wrap"><img id="preview" alt="" hidden></div>
+      <div class="actions">
+        <button id="inspect" disabled>Inspect at full size</button>
+        <button id="download-frame" disabled>Download frame</button>
+      </div>
+      <div id="strip" aria-label="Frame thumbnails"></div>
+      <p class="hint">Choose a thumbnail to inspect a frame. On a phone, long-press the preview to save it.</p>
+    </section>
+  </div>
+</main>
+<dialog id="full-dialog" aria-label="Full-resolution artwork">
+  <button id="close-full">Close</button>
+  <div id="full-scroll"><img id="full-image" alt=""></div>
+</dialog>
 <div id="stage"></div>
 
 <script>
@@ -208,6 +253,7 @@ window.renderFrames = renderFrames;
 const $ = id => document.getElementById(id);
 let current = null;
 let downloading = false;
+let selectedFrame = 0;
 
 INSTRUCTIONS.forEach(i => {
   const o = document.createElement('option');
@@ -215,15 +261,63 @@ INSTRUCTIONS.forEach(i => {
   $('instr').appendChild(o);
 });
 
+function frameLabel(i) {
+  return i === 0 ? 'Instruction card' : 'Execution ' + i;
+}
+
+function selectFrame(i) {
+  if (!current || i < 0 || i >= current.frames.length) return;
+  selectedFrame = i;
+  $('preview').src = current.frames[i];
+  $('preview').alt = current.title + ' — ' + frameLabel(i);
+  $('preview').hidden = false;
+  $('frame-label').textContent = frameLabel(i) + ' · ' + (i + 1) + '/' + current.frames.length;
+  $('prev').disabled = i === 0;
+  $('next').disabled = i === current.frames.length - 1;
+  $('inspect').disabled = false;
+  $('download-frame').disabled = false;
+  [...$('strip').children].forEach((button, index) =>
+    button.setAttribute('aria-pressed', String(index === i)));
+}
+
+$('prev').onclick = () => selectFrame(selectedFrame - 1);
+$('next').onclick = () => selectFrame(selectedFrame + 1);
+$('inspect').onclick = () => {
+  if (!current) return;
+  $('full-image').src = current.frames[selectedFrame];
+  $('full-image').alt = $('preview').alt;
+  $('full-dialog').showModal();
+  $('full-scroll').scrollTo(0, 0);
+};
+$('close-full').onclick = () => $('full-dialog').close();
+$('download-frame').onclick = () => {
+  if (!current) return;
+  const a = document.createElement('a');
+  a.href = current.frames[selectedFrame];
+  a.download = 'post-' + pad(current.postNo) + '-' + String(selectedFrame).padStart(2, '0') + '.png';
+  a.click();
+};
+
 function renderAll() {
   try {
     const postNo = $('postNo').valueAsNumber;
     const seed = $('seed').value.trim() || new Date().toLocaleDateString('en-CA');
     const n = $('slides').valueAsNumber;
     const out = renderFrames($('instr').value, postNo, seed, n);
-    current = { frames: out.frames, postNo };
+    const title = INSTRUCTIONS.find(i => i.id === $('instr').value).title;
+    current = { frames: out.frames, postNo, title, seed };
+    $('preview-title').textContent = title + ' · Post ' + pad(postNo);
     const strip = $('strip'); strip.innerHTML = '';
-    current.frames.forEach(src => { const img = new Image(); img.src = src; strip.appendChild(img); });
+    current.frames.forEach((src, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', frameLabel(i));
+      const img = new Image(); img.src = src; img.alt = '';
+      button.append(img, document.createTextNode(i === 0 ? 'Card' : String(i)));
+      button.onclick = () => selectFrame(i);
+      strip.appendChild(button);
+    });
+    selectFrame(0);
     $('caption').value = out.caption;
     $('status').textContent = 'Rendered post ' + pad(postNo);
     $('download').disabled = downloading;
