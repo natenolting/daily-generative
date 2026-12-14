@@ -89,3 +89,17 @@ npm run archive -- verify archive/post-001
 ```
 
 The archive copies the exact original PNGs, caption, manifest and optional contact sheet after checking expected filenames, PNG headers, sizes and SHA-256 checksums. Each post number is unique; existing archive directories are never overwritten. Dirty or unidentified source revisions are rejected. The archive is local, not a publication action or a backup. Generated packages are ignored by Git; back up the archive separately. Set `DAILY_GENERATIVE_ARCHIVE` to an external archive location if preferred. The list is derived from manifests, not a separate database.
+
+## Publication queue
+
+After archiving an approved artwork, explicitly add its post number to the local queue:
+
+```sh
+npm run queue -- add 1
+npm run queue -- add 2 2027-01-02T10:00:00-06:00
+npm run queue -- list
+npm run queue -- due
+npm run queue -- remove 2
+```
+
+An unscheduled entry is queued; a timestamped entry is scheduled until its due time. Timestamps require an explicit timezone and are normalized to UTC. Remove and re-add an entry to change its schedule. Duplicate queue entries are rejected, and each entry is bound to the verified archive manifest checksum. Removing an entry does not delete the artwork. Queue files live in the archive's local `queue/` folder and should be backed up along with artwork packages. The queue is a manual planning aid: it does not run a scheduler, send notifications or publish anything to Instagram. Published-post tracking is a separate feature.
