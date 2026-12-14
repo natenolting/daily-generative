@@ -52,6 +52,6 @@ Rules for `draw(p, rng)`:
 2. Address redraft comments on open `draft/*` PRs first: revise on that PR's branch, re-render, push, reply to the comment summarising the change.
 3. For new inbox files: create branch `draft/YYYY-MM-DD` from `main`. Delete any `review/` folders for instructions already merged to `main`. For each inbox file:
    - `git mv inbox/<id>.md instructions/<id>.md`, write `instructions/<id>.js`, add its `<script>` line inside the markers in `index.html`.
-   - Render 6 seeds into `review/<id>/`. **Look at the frames** (make a contact sheet and view it). If any seed is empty, degenerate, clipped, or breaks the instruction, fix and re-render.
-4. Commit, push, open one PR titled `Draft: <titles>`. Body per instruction: the text, the interpretation choices, what `rng` varies, and image links of the form `https://github.com/natenolting/daily-generative/blob/<branch>/review/<id>/01.png?raw=true`.
+   - Render six executions using `--seeds 6 --out review --contact-sheet` into `review/<id>/` (use a fresh directory for redrafts and replace obsolete review files only after successful rendering). **Look at the contact-sheet.png and full-size frames as needed.** If any seed is empty, degenerate, clipped, or breaks the instruction, fix and re-render.
+4. Commit, push, open one PR titled `Draft: <titles>`. Body per instruction: the text, the interpretation choices, what `rng` varies, a contact sheet link, and image links of the form `https://github.com/natenolting/daily-generative/blob/<branch>/review/<id>/01.png?raw=true`.
 5. Never merge, never push to `main`, never edit merged instructions unless Nate asks. Merged code is frozen.
