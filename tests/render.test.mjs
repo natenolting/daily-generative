@@ -101,3 +101,35 @@ test('downloads use the rendered post number even after editing controls', async
     });
   }
 });
+
+test('card fitting keeps ordinary text at its original size and shrinks long text', async () => {
+  const result = await page.evaluate(() => {
+    P.push();
+    try {
+      P.textFont('Georgia');
+      return [
+        fitCardText(P, 'Short instruction.', 900, 910, 56, 78),
+        fitCardText(P, 'Draw a line across the surface. '.repeat(35), 900, 910, 56, 78)
+      ];
+    } finally { P.pop(); }
+  });
+  assert.equal(result[0], 56);
+  assert.ok(result[1] >= 18 && result[1] < 56);
+});
+
+test('custom ink supplies drawing defaults without changing other instructions', async () => {
+  const baseline = await render('bands', 'palette', 1);
+  const pixel = await page.evaluate(() => {
+    INSTRUCTIONS.push({
+      id: 'test-palette', title: 'Palette', text: 'Draw a rectangle.',
+      ink: '#ff0000', bg: '#ffffff',
+      draw(p) { p.noStroke(); p.rect(100, 100, 100, 100); }
+    });
+    try {
+      renderFrames('test-palette', 1, 'palette', 1);
+      return Array.from(P.drawingContext.getImageData(150, 150, 1, 1).data);
+    } finally { INSTRUCTIONS.pop(); }
+  });
+  assert.deepEqual(pixel, [255, 0, 0, 255]);
+  assert.deepEqual(await render('bands', 'palette', 1), baseline);
+});
