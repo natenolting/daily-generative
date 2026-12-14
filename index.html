@@ -37,6 +37,7 @@
   .candidate p, #bookmarks li { overflow-wrap: anywhere; font-size: 13px; }
   #bookmarks { padding-left: 20px; }
   #bookmarks li { margin: 8px 0; }
+  #instruction-count, #instruction-description { margin: 0; overflow-wrap: anywhere; }
   #stage { display: none; }
   textarea { width: 100%; resize: vertical; }
   dialog { max-width: 95vw; max-height: 95vh; padding: 12px; border: 1px solid #888; }
@@ -55,7 +56,12 @@
     <section class="panel" aria-label="Rendering controls">
       <h2>Render</h2>
       <div id="controls">
+        <label>Search instructions <input id="instruction-search" type="search" placeholder="Title, instruction or category"></label>
+        <label>Category <select id="instruction-category"><option value="">All categories</option></select></label>
         <label>Instruction <select id="instr"></select></label>
+        <p id="instruction-count" class="hint" role="status"></p>
+        <p id="instruction-description" class="hint"></p>
+        <button id="clear-filters" type="button">Clear filters</button>
         <label>Seed <input id="seed" placeholder="defaults to today"></label>
         <button id="random-seed">Random seed</button>
         <label>Post no. <input id="postNo" type="number" value="1" min="1"></label>
@@ -168,6 +174,7 @@ function hatch(p, x0, y0, x1, y1, deg, gap) {
 <script src="instructions/bands.js"></script>
 <script src="instructions/nearest.js"></script>
 <!-- instructions:end -->
+<script src="instructions/catalog.js"></script>
 
 <script>
 // ---------- slides ----------
@@ -304,7 +311,9 @@ function saveBookmarks() {
 }
 
 function loadSeed(item) {
-  $('instr').value = item.id;
+  $('instruction-search').value = '';
+  $('instruction-category').value = '';
+  populateInstructions(item.id);
   $('seed').value = item.seed;
   $('postNo').value = item.postNo;
   $('slides').value = item.n;
@@ -384,11 +393,60 @@ $('explore-seeds').onclick = () => {
 
 showBookmarks();
 
-INSTRUCTIONS.forEach(i => {
-  const o = document.createElement('option');
-  o.value = i.id; o.textContent = i.title;
-  $('instr').appendChild(o);
-});
+function categoriesFor(instruction) {
+  return Object.hasOwn(INSTRUCTION_CATEGORIES, instruction.id)
+    ? INSTRUCTION_CATEGORIES[instruction.id] : ['Uncategorized'];
+}
+
+function updateInstructionDescription() {
+  const instruction = INSTRUCTIONS.find(i => i.id === $('instr').value);
+  $('instruction-description').textContent = instruction
+    ? categoriesFor(instruction).join(' · ') + ' — ' + instruction.text : '';
+}
+
+function populateInstructions(preferred = $('instr').value) {
+  const terms = $('instruction-search').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const category = $('instruction-category').value;
+  const matches = INSTRUCTIONS.filter(i => {
+    const categories = categoriesFor(i);
+    const searchable = [i.id, i.title, i.text, i.credit || '', ...categories].join(' ').toLowerCase();
+    return (!category || categories.includes(category)) && terms.every(term => searchable.includes(term));
+  });
+  const select = $('instr');
+  select.replaceChildren();
+  for (const i of matches) {
+    const option = document.createElement('option');
+    option.value = i.id; option.textContent = i.title;
+    select.append(option);
+  }
+  if (matches.some(i => i.id === preferred)) select.value = preferred;
+  if (!matches.length) {
+    const option = document.createElement('option');
+    option.value = ''; option.textContent = 'No matching instructions';
+    select.append(option);
+  }
+  select.disabled = !matches.length;
+  $('render').disabled = !matches.length;
+  $('explore-seeds').disabled = !matches.length;
+  $('instruction-count').textContent = matches.length + ' of ' + INSTRUCTIONS.length + ' instructions';
+  updateInstructionDescription();
+}
+
+const categories = [...new Set(INSTRUCTIONS.flatMap(categoriesFor))].sort();
+for (const category of categories) {
+  const option = document.createElement('option');
+  option.value = category; option.textContent = category;
+  $('instruction-category').append(option);
+}
+$('instruction-search').addEventListener('input', () => populateInstructions());
+$('instruction-category').addEventListener('change', () => populateInstructions());
+$('instr').addEventListener('change', updateInstructionDescription);
+$('clear-filters').onclick = () => {
+  $('instruction-search').value = '';
+  $('instruction-category').value = '';
+  populateInstructions();
+};
+populateInstructions();
 
 function frameLabel(i) {
   return i === 0 ? 'Instruction card' : 'Execution ' + i;
