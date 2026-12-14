@@ -192,3 +192,37 @@ test('seed exploration preserves active render and loads a reproducible candidat
   await page.locator('#random-seed').click();
   assert.match(await page.locator('#seed').inputValue(), /^[0-9a-f]{16}$/);
 });
+
+test('instruction library filters without replacing the rendered artwork', async () => {
+  await page.locator('#clear-filters').click();
+  await page.locator('#instr').selectOption('bands');
+  await page.locator('#render').click();
+  const preview = await page.locator('#preview').getAttribute('src');
+  await page.locator('#instruction-category').selectOption('Circles');
+  assert.equal(await page.locator('#instr').inputValue(), 'nearest');
+  assert.match(await page.locator('#instruction-count').innerText(), /1 of/);
+  assert.match(await page.locator('#instruction-description').innerText(), /Circles/);
+  assert.equal(await page.locator('#preview').getAttribute('src'), preview);
+  await page.locator('#instruction-search').fill('does-not-exist');
+  assert.equal(await page.locator('#render').isDisabled(), true);
+  assert.equal(await page.locator('#explore-seeds').isDisabled(), true);
+  await page.locator('#clear-filters').click();
+  assert.equal(await page.locator('#render').isDisabled(), false);
+  await page.locator('#instruction-search').fill('horizontal bands');
+  assert.equal(await page.locator('#instr').inputValue(), 'bands');
+  await page.locator('#clear-filters').click();
+});
+
+test('loading a bookmarked seed clears incompatible instruction filters', async () => {
+  await page.locator('#instr').selectOption('bands');
+  await page.locator('#seed').fill('filter-bookmark');
+  await page.locator('#render').click();
+  await page.locator('#bookmark-current').click();
+  await page.locator('#instruction-category').selectOption('Circles');
+  const entry = page.locator('#bookmarks li').filter({ hasText: 'filter-bookmark' });
+  await entry.getByRole('button', { name: 'Load', exact: true }).click();
+  assert.equal(await page.locator('#instruction-category').inputValue(), '');
+  assert.equal(await page.locator('#instr').inputValue(), 'bands');
+  assert.equal(await page.locator('#seed').inputValue(), 'filter-bookmark');
+  await entry.getByRole('button', { name: 'Remove', exact: true }).click();
+});
