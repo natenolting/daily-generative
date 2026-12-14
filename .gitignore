@@ -4,3 +4,6 @@ renders/
 archive/post-*/
 archive/queue/
 archive/published/
+
+.env
+.env.*
