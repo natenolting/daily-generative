@@ -30,6 +30,13 @@
   #preview[hidden] { display: none; }
   #preview-wrap { background: #eae7e0; padding: 12px; margin: 12px 0; }
   #frame-label { flex: 1; font-size: 13px; }
+  .seed-tools { margin-top: 20px; }
+  #seed-candidates { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 12px; }
+  .candidate { border: 1px solid #ddd8cf; padding: 8px; min-width: 0; }
+  .candidate img { display: block; width: 100%; height: auto; }
+  .candidate p, #bookmarks li { overflow-wrap: anywhere; font-size: 13px; }
+  #bookmarks { padding-left: 20px; }
+  #bookmarks li { margin: 8px 0; }
   #stage { display: none; }
   textarea { width: 100%; resize: vertical; }
   dialog { max-width: 95vw; max-height: 95vh; padding: 12px; border: 1px solid #888; }
@@ -50,6 +57,7 @@
       <div id="controls">
         <label>Instruction <select id="instr"></select></label>
         <label>Seed <input id="seed" placeholder="defaults to today"></label>
+        <button id="random-seed">Random seed</button>
         <label>Post no. <input id="postNo" type="number" value="1" min="1"></label>
         <label>Outputs <input id="slides" type="number" value="4" min="1" max="9"></label>
         <button id="render">Render</button>
@@ -74,6 +82,19 @@
       <p class="hint">Choose a thumbnail to inspect a frame. On a phone, long-press the preview to save it.</p>
     </section>
   </div>
+  <section class="panel seed-tools" aria-label="Seed exploration">
+    <h2>Seed exploration</h2>
+    <p class="hint">Compare the first execution of four new seeds using the current controls. The main preview stays unchanged until you choose a seed.</p>
+    <div class="actions">
+      <button id="explore-seeds">Explore four seeds</button>
+      <button id="bookmark-current" disabled>Bookmark rendered seed</button>
+    </div>
+    <p id="seed-status" role="status"></p>
+    <div id="seed-candidates"></div>
+    <h2 class="seed-tools">Bookmarked seeds</h2>
+    <p class="hint">Saved in this browser only; bookmarks are not publication records.</p>
+    <ul id="bookmarks"></ul>
+  </section>
 </main>
 <dialog id="full-dialog" aria-label="Full-resolution artwork">
   <button id="close-full">Close</button>
@@ -254,6 +275,114 @@ const $ = id => document.getElementById(id);
 let current = null;
 let downloading = false;
 let selectedFrame = 0;
+const bookmarkKey = 'daily-generative.seed-bookmarks.v1';
+let bookmarks = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(bookmarkKey) || '[]');
+  if (Array.isArray(saved)) bookmarks = saved.filter(item =>
+    item && INSTRUCTIONS.some(i => i.id === item.id) &&
+    typeof item.seed === 'string' && item.seed.trim() &&
+    Number.isSafeInteger(item.postNo) && item.postNo > 0 &&
+    Number.isInteger(item.n) && item.n >= 1 && item.n <= 9).slice(0, 100);
+} catch { /* Storage may be unavailable for local files or private browsing. */ }
+
+function randomSeed() {
+  const words = crypto.getRandomValues(new Uint32Array(2));
+  return Array.from(words, word => word.toString(16).padStart(8, '0')).join('');
+}
+
+function seedMessage(message) { $('seed-status').textContent = message; }
+
+function saveBookmarks() {
+  try {
+    localStorage.setItem(bookmarkKey, JSON.stringify(bookmarks));
+    seedMessage('Bookmarks saved in this browser.');
+  } catch {
+    seedMessage('Browser storage unavailable; bookmarks are temporary.');
+  }
+  showBookmarks();
+}
+
+function loadSeed(item) {
+  $('instr').value = item.id;
+  $('seed').value = item.seed;
+  $('postNo').value = item.postNo;
+  $('slides').value = item.n;
+  renderAll();
+}
+
+function bookmark(item) {
+  const entry = { id: item.id, seed: item.seed, postNo: item.postNo, n: item.n };
+  if (bookmarks.some(b => b.id === entry.id && b.seed === entry.seed &&
+    b.postNo === entry.postNo && b.n === entry.n)) {
+    seedMessage('Already bookmarked.'); return;
+  }
+  if (bookmarks.length >= 100) { seedMessage('Bookmark limit reached; remove one first.'); return; }
+  bookmarks.push(entry);
+  saveBookmarks();
+}
+
+function showBookmarks() {
+  const list = $('bookmarks');
+  list.replaceChildren();
+  if (!bookmarks.length) {
+    const li = document.createElement('li');
+    li.textContent = 'No bookmarks yet.';
+    list.append(li);
+  }
+  bookmarks.forEach((item, i) => {
+    const li = document.createElement('li');
+    const title = INSTRUCTIONS.find(instr => instr.id === item.id).title;
+    const label = document.createElement('p');
+    label.textContent = title + ' · ' + item.seed + ' · Post ' + pad(item.postNo) + ' · ' + item.n + ' outputs';
+    const load = document.createElement('button');
+    load.textContent = 'Load'; load.onclick = () => loadSeed(item);
+    const remove = document.createElement('button');
+    remove.textContent = 'Remove'; remove.onclick = () => { bookmarks.splice(i, 1); saveBookmarks(); };
+    const actions = document.createElement('div'); actions.className = 'actions';
+    actions.append(load, remove); li.append(label, actions); list.append(li);
+  });
+}
+
+$('random-seed').onclick = () => {
+  $('seed').value = randomSeed();
+  seedMessage('New seed entered. Render to apply it.');
+};
+
+$('bookmark-current').onclick = () => {
+  if (current) bookmark({ id: current.id, seed: current.seed, postNo: current.postNo, n: current.frames.length - 1 });
+};
+
+$('explore-seeds').onclick = () => {
+  try {
+    const id = $('instr').value, postNo = $('postNo').valueAsNumber, n = $('slides').valueAsNumber;
+    if (!Number.isInteger(n) || n < 1 || n > 9) throw new Error('Outputs must be an integer from 1 to 9');
+    const title = INSTRUCTIONS.find(i => i.id === id).title;
+    const fragment = document.createDocumentFragment();
+    const used = new Set();
+    for (let i = 0; i < 4; i++) {
+      let seed;
+      do { seed = randomSeed(); } while (used.has(seed));
+      used.add(seed);
+      const item = { id, postNo, n, seed };
+      // Match the first execution and its footer to the full intended carousel.
+      const result = renderFrames(id, postNo, seed, n);
+      const card = document.createElement('article'); card.className = 'candidate';
+      const img = new Image(); img.src = result.frames[1]; img.alt = title + ' — seed ' + seed;
+      const label = document.createElement('p'); label.textContent = seed;
+      const use = document.createElement('button'); use.textContent = 'Use seed';
+      use.onclick = () => loadSeed(item);
+      const save = document.createElement('button'); save.textContent = 'Bookmark';
+      save.onclick = () => bookmark(item);
+      const actions = document.createElement('div'); actions.className = 'actions';
+      actions.append(use, save); card.append(img, label, actions); fragment.append(card);
+    }
+    $('seed-candidates').replaceChildren(fragment);
+    seedMessage('Four candidates for ' + title + '. Choose a seed to render the full carousel.');
+  } catch (error) { seedMessage('Exploration failed: ' + error.message); }
+};
+
+showBookmarks();
 
 INSTRUCTIONS.forEach(i => {
   const o = document.createElement('option');
@@ -305,7 +434,8 @@ function renderAll() {
     const n = $('slides').valueAsNumber;
     const out = renderFrames($('instr').value, postNo, seed, n);
     const title = INSTRUCTIONS.find(i => i.id === $('instr').value).title;
-    current = { frames: out.frames, postNo, title, seed };
+    current = { frames: out.frames, postNo, title, seed, id: $('instr').value };
+    $('bookmark-current').disabled = false;
     $('preview-title').textContent = title + ' · Post ' + pad(postNo);
     const strip = $('strip'); strip.innerHTML = '';
     current.frames.forEach((src, i) => {
