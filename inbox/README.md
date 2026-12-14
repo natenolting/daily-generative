@@ -28,3 +28,7 @@ Credit: Instruction by Sol LeWitt
 3. You merge it, or comment on the PR (e.g. "redraft: fewer lines, more overlap") and the next run revises it.
 
 Once merged, an instruction is frozen: its code doesn't change, so every seed keeps rendering the same image.
+
+## Validate before drafting
+
+Run `npm run inbox:validate`. Use lowercase hyphenated slugs, one contiguous blockquote (prefix each line with `>`), optional title before the quote, and optional Notes then Credit after it. Existing instruction IDs and the reserved slug `catalog` are rejected. Private notes guide drafting but do not belong in public captions or PR descriptions. The validator reports filenames and errors, not private note content.
