@@ -37,3 +37,7 @@ Constants available: `W`, `H`, `MARGIN`, `BG`, `INK`, and the `hatch()` helper.
 
 - Scheduled job (e.g. GitHub Actions + headless browser) that renders the day's carousel and publishes it through the Instagram API.
 - Follower-submitted instructions, executed as their own series.
+
+## Rendering regression tests
+
+Run `npm install` and `npx playwright install chromium`, then `npm test`. Set `CHROME_PATH` to use an existing Chrome/Chromium executable instead. The tests check PNG dimensions, repeated seed determinism, variation, registration and cross-instruction state isolation for the three original instructions. These are within-environment comparisons, not a historical golden-image baseline. Commit the npm-generated lockfile once installation has been verified; use `npm ci` thereafter.
