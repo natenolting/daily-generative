@@ -27,9 +27,10 @@
   <label>Post no. <input id="postNo" type="number" value="1" min="1"></label>
   <label>Outputs <input id="slides" type="number" value="4" min="1" max="9"></label>
   <button id="render">Render</button>
-  <button id="download">Download all</button>
+  <button id="download" disabled>Download all</button>
 </div>
 
+<p id="status" role="status" aria-live="polite"></p>
 <div id="strip"></div>
 <p class="hint">On a phone, long-press a frame to save it.</p>
 <label>Caption <textarea id="caption" rows="7" readonly></textarea></label>
@@ -76,8 +77,10 @@ function makeRng(seedStr) {
 // ---------- helpers available to every instruction ----------
 // Fill a rectangle with parallel lines at `deg` degrees, `gap` px apart.
 function hatch(p, x0, y0, x1, y1, deg, gap) {
+  if (!Number.isFinite(gap) || gap <= 0) throw new Error('Hatch gap must be positive and finite');
   const ctx = p.drawingContext;
   ctx.save();
+  try {
   ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip();
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   const R = Math.hypot(x1 - x0, y1 - y0) / 2;
@@ -88,7 +91,9 @@ function hatch(p, x0, y0, x1, y1, deg, gap) {
     const px = cx + nx * o, py = cy + ny * o;
     p.line(px - dx * R, py - dy * R, px + dx * R, py + dy * R);
   }
-  ctx.restore();
+  } finally {
+    ctx.restore();
+  }
 }
 </script>
 
@@ -138,6 +143,10 @@ let P, cnv;
 
 // Returns { frames: [dataURL...], caption }. Frame 0 is the instruction card.
 function renderFrames(id, postNo, seed, n) {
+  if (!P || !cnv) throw new Error('Renderer is not ready');
+  if (!Number.isSafeInteger(postNo) || postNo < 1) throw new Error('Post number must be a positive integer');
+  if (!Number.isInteger(n) || n < 1 || n > 9) throw new Error('Outputs must be an integer from 1 to 9');
+  if (typeof seed !== 'string' || !seed.trim()) throw new Error('Seed must be a nonempty string');
   const instr = INSTRUCTIONS.find(i => i.id === id);
   if (!instr) throw new Error('Unknown instruction: ' + id);
   const frames = [];
@@ -145,7 +154,13 @@ function renderFrames(id, postNo, seed, n) {
   frames.push(cnv.elt.toDataURL('image/png'));
   for (let i = 1; i <= n; i++) {
     const rng = makeRng(`${seed}:${instr.id}:${i}`);
-    P.push(); P.background(instr.bg || BG); instr.draw(P, rng); P.pop();
+    P.push();
+    try {
+      P.background(instr.bg || BG);
+      instr.draw(P, rng);
+    } finally {
+      P.pop();
+    }
     drawFooter(P, postNo, i, n);
     frames.push(cnv.elt.toDataURL('image/png'));
   }
@@ -155,7 +170,8 @@ window.renderFrames = renderFrames;
 
 // ---------- page UI ----------
 const $ = id => document.getElementById(id);
-let current = [];
+let current = null;
+let downloading = false;
 
 INSTRUCTIONS.forEach(i => {
   const o = document.createElement('option');
@@ -164,25 +180,39 @@ INSTRUCTIONS.forEach(i => {
 });
 
 function renderAll() {
-  const postNo = Math.max(1, +$('postNo').value || 1);
-  const seed = $('seed').value.trim() || new Date().toLocaleDateString('en-CA');
-  const n = Math.min(9, Math.max(1, +$('slides').value || 4));
-  const out = renderFrames($('instr').value, postNo, seed, n);
-  current = out.frames;
-  const strip = $('strip'); strip.innerHTML = '';
-  current.forEach(src => { const img = new Image(); img.src = src; strip.appendChild(img); });
-  $('caption').value = out.caption;
+  try {
+    const postNo = $('postNo').valueAsNumber;
+    const seed = $('seed').value.trim() || new Date().toLocaleDateString('en-CA');
+    const n = $('slides').valueAsNumber;
+    const out = renderFrames($('instr').value, postNo, seed, n);
+    current = { frames: out.frames, postNo };
+    const strip = $('strip'); strip.innerHTML = '';
+    current.frames.forEach(src => { const img = new Image(); img.src = src; strip.appendChild(img); });
+    $('caption').value = out.caption;
+    $('status').textContent = 'Rendered post ' + pad(postNo);
+    $('download').disabled = downloading;
+  } catch (error) {
+    $('status').textContent = 'Render failed: ' + error.message + (current ? ' (previous render retained)' : '');
+  }
 }
 
 $('render').onclick = renderAll;
 $('download').onclick = async () => {
-  const postNo = pad(Math.max(1, +$('postNo').value || 1));
-  for (let i = 0; i < current.length; i++) {
-    const a = document.createElement('a');
-    a.href = current[i];
-    a.download = `post-${postNo}-${String(i).padStart(2, '0')}.png`;
-    a.click();
-    await new Promise(r => setTimeout(r, 300));
+  if (!current || downloading) return;
+  const snapshot = current;
+  downloading = true;
+  $('download').disabled = true;
+  try {
+    for (let i = 0; i < snapshot.frames.length; i++) {
+      const a = document.createElement('a');
+      a.href = snapshot.frames[i];
+      a.download = 'post-' + pad(snapshot.postNo) + '-' + String(i).padStart(2, '0') + '.png';
+      a.click();
+      await new Promise(r => setTimeout(r, 300));
+    }
+  } finally {
+    downloading = false;
+    $('download').disabled = !current;
   }
 };
 

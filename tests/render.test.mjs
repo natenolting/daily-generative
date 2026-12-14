@@ -60,3 +60,44 @@ test('interleaving instructions preserves rendered output', async () => {
   }
   assert.deepEqual(errors, []);
 });
+
+test('invalid inputs are rejected without changing valid output', async () => {
+  const baseline = await render('bands', 'validation', 2);
+  for (const args of [
+    ['bands', 0, 'validation', 2],
+    ['bands', 1.5, 'validation', 2],
+    ['bands', 1, '', 2],
+    ['bands', 1, 'validation', 0],
+    ['bands', 1, 'validation', 10],
+    ['bands', 1, 'validation', 1.5],
+    ['missing', 1, 'validation', 2],
+  ]) {
+    await assert.rejects(page.evaluate(args => window.renderFrames(...args), args));
+  }
+  assert.deepEqual(await render('bands', 'validation', 2), baseline);
+});
+
+test('downloads use the rendered post number even after editing controls', async () => {
+  await page.locator('#postNo').fill('12');
+  await page.locator('#slides').fill('1');
+  await page.locator('#render').click();
+  await page.locator('#postNo').fill('99');
+  await page.evaluate(() => {
+    window.testDownloads = [];
+    window.originalAnchorClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      window.testDownloads.push(this.download);
+    };
+  });
+  try {
+    await page.locator('#download').click();
+    await page.waitForFunction(() => window.testDownloads.length === 2);
+    assert.deepEqual(await page.evaluate(() => window.testDownloads),
+      ['post-012-00.png', 'post-012-01.png']);
+    await page.waitForFunction(() => !document.getElementById('download').disabled);
+  } finally {
+    await page.evaluate(() => {
+      HTMLAnchorElement.prototype.click = window.originalAnchorClick;
+    });
+  }
+});
