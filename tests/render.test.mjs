@@ -133,3 +133,32 @@ test('custom ink supplies drawing defaults without changing other instructions',
   assert.deepEqual(pixel, [255, 0, 0, 255]);
   assert.deepEqual(await render('bands', 'palette', 1), baseline);
 });
+
+test('studio preview navigates frames and inspects original resolution', async () => {
+  await page.locator('#postNo').fill('13');
+  await page.locator('#slides').fill('3');
+  await page.locator('#render').click();
+  assert.equal(await page.locator('#strip button').count(), 4);
+  assert.equal(await page.locator('#prev').isDisabled(), true);
+  await page.locator('#next').click();
+  assert.match(await page.locator('#frame-label').innerText(), /Execution 1/);
+  await page.locator('#strip button').nth(3).click();
+  assert.equal(await page.locator('#next').isDisabled(), true);
+  assert.equal(await page.locator('#strip button').nth(3).getAttribute('aria-pressed'), 'true');
+  await page.locator('#inspect').click();
+  await page.waitForFunction(() => document.getElementById('full-image').naturalWidth === 1080);
+  assert.equal(await page.locator('#full-image').evaluate(img => img.naturalHeight), 1350);
+  await page.locator('#close-full').click();
+  assert.equal(await page.locator('#full-dialog').evaluate(dialog => dialog.open), false);
+  await page.locator('#render').click();
+  assert.match(await page.locator('#frame-label').innerText(), /Instruction card/);
+});
+
+test('studio fits a narrow mobile viewport', async () => {
+  const original = page.viewportSize();
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.equal(await page.locator('#preview').isVisible(), true);
+  } finally { if (original) await page.setViewportSize(original); }
+});
