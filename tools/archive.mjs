@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir, readdir, lstat, rm } from 'node:fs/promises
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { sha256 } from './manifest.mjs';
+import { readPublication } from './publication-record.mjs';
 
 const pad = n => String(n).padStart(3, '0');
 const fail = message => { throw new Error(message); };
@@ -66,10 +67,10 @@ export async function listArchive(root) {
   const posts = [];
   for (const entry of entries) {
     if (!entry.isDirectory() || !/^post-\d+$/.test(entry.name)) continue;
-    const { manifest: m } = await verifyPackage(path.join(root, entry.name));
+    const { manifest: m, files } = await verifyPackage(path.join(root, entry.name));
     if (entry.name !== 'post-' + pad(m.post)) fail('Archive directory does not match post number: ' + entry.name);
     posts.push({ post: m.post, instruction: m.instruction.id, title: m.instruction.title,
-      seed: m.seed, variations: m.variations, publication: m.publication, directory: entry.name });
+      seed: m.seed, variations: m.variations, publication: await readPublication(root, m.post, files.get('manifest.json')) || m.publication, directory: entry.name });
   }
   return posts.sort((a, b) => a.post - b.post);
 }
