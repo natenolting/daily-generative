@@ -15,10 +15,10 @@ Each render makes a carousel: slide 0 is the instruction card, slides 1–N are 
 
 ## Adding an instruction
 
-Append an entry to `INSTRUCTIONS` in `index.html`:
+Create `instructions/<id>.js` with an entry registered using `INSTRUCTIONS.push`:
 
 ```js
-{
+INSTRUCTIONS.push({
   id: 'my-rule',
   title: 'My rule',
   text: 'The instruction, written for a human drafter.',
@@ -26,8 +26,10 @@ Append an entry to `INSTRUCTIONS` in `index.html`:
     // p is the p5 instance; use rng (not Math.random / p.random) so seeds reproduce
     // rng.random(), rng.range(a, b), rng.int(a, b), rng.pick(array)
   }
-}
+});
 ```
+
+Add a script tag for the new file between the instruction markers in `index.html`. For AI-assisted drafting, put the original instruction in `inbox/` using the format in [inbox/README.md](inbox/README.md) and follow [AGENTS.md](AGENTS.md). Approved instructions are frozen.
 
 Constants available: `W`, `H`, `MARGIN`, `BG`, `INK`, and the `hatch()` helper.
 
