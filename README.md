@@ -65,3 +65,7 @@ Run `npm test` from a Git checkout containing the recorded commit (fetch full hi
 ## Review contact sheets
 
 Run `npm run render -- bands --seeds 6 --out review --contact-sheet` to generate a labeled contact sheet alongside the original frames. Use a fresh output directory for redrafts. Optionally specify `--columns 2` through `--columns 5` (default 3). The sheet includes the instruction card, each execution, post number and seed. It is a review aid, not an Instagram slide; its checksum is recorded in the export manifest. Inspect individual full-size frames as needed.
+
+## Drafting studio preview
+
+Open `index.html` and render an instruction. Select a thumbnail or use Previous / Next to browse frames. Inspect at full size opens the original 1080 × 1350 PNG in a scrollable dialog. Download frame saves the selected original PNG; Download all saves the entire rendered carousel. Downloads use the last successful render, not unsaved control changes. The layout stacks on narrow screens.
