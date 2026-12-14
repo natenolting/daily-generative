@@ -6,6 +6,7 @@ Instruction-based generative art for a daily Instagram page, in the spirit of So
 
 - `index.html`: the renderer. Defines `W`, `H` (1080×1350), `MARGIN`, `BG`, `INK`, `makeRng`, `hatch()`, and `window.renderFrames(id, postNo, seed, n)`. Loads p5 from `lib/p5.min.js` (no CDN).
 - `instructions/<id>.js`: one instruction each, `INSTRUCTIONS.push({...})`. Listed in `index.html` between `<!-- instructions:start -->` and `<!-- instructions:end -->`.
+- `instructions/catalog.js`: discovery metadata only; add category entries for newly approved instructions without editing frozen artwork files. This is not an artwork implementation or an instruction script to register in the markers.
 - `instructions/<id>.md`: the original inbox note for that instruction.
 - `inbox/*.md`: instructions waiting to be drafted (format in `inbox/README.md`).
 - `review/<id>/`: test renders committed on draft PRs.
