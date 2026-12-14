@@ -41,3 +41,17 @@ Constants available: `W`, `H`, `MARGIN`, `BG`, `INK`, and the `hatch()` helper.
 ## Rendering regression tests
 
 Run `npm install` and `npx playwright install chromium`, then `npm test`. Set `CHROME_PATH` to use an existing Chrome/Chromium executable instead. The tests check PNG dimensions, repeated seed determinism, variation, registration and cross-instruction state isolation for the three original instructions. These are within-environment comparisons, not a historical golden-image baseline. Commit the npm-generated lockfile once installation has been verified; use `npm ci` thereafter.
+
+## Archival renders
+
+Use a clean Git checkout and a unique output directory for every candidate post:
+
+```sh
+npm run render -- bands --seed 2026-12-14 --post 1 --seeds 4 --out renders/post-001
+```
+
+The headless renderer writes the PNGs, caption and `manifest.json` under `renders/post-001/bands/`. Existing instruction output directories are rejected to prevent accidental overwrites; use a fresh directory for a redraft (including weekly draft reviews).
+
+The manifest records the original instruction text, seed, post number, execution count, renderer/schema versions, Git commit and dirty status, browser and Node environment, and SHA-256 hashes of each exported file. Preserve the complete folder outside the gitignored renders directory when archiving an approved work. Publication fields start as unpublished and are not updated automatically. A dirty or unknown Git state is not a reproducible source reference. Fonts, OS and browser differences can still affect pixels; retain the original images.
+
+Renderer version 1.0.0 identifies the initial archival format's rendering baseline. Bump the renderer version when shared drawing behavior changes; use the Git commit to identify the exact source. Browser-only downloads do not yet include a manifest.
