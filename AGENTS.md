@@ -31,13 +31,14 @@ INSTRUCTIONS.push({
   title: '<Title>',
   text: '<instruction, verbatim from the inbox quote>',
   credit: 'Instruction by …', // only if the inbox note has Credit:
-  bg: '#…', ink: '#…',        // optional; default is BG / INK
+  bg: '#…', ink: '#…',        // optional artwork background / initial stroke and fill
   draw(p, rng) { … }
 });
 ```
 
 Rules for `draw(p, rng)`:
 
+- Optional `ink` sets initial stroke and fill for the artwork only; explicit drawing colors override it. Without `ink`, existing drawing behavior is unchanged. Use `p.stroke()` / `p.fill()` explicitly for precise palette control. The instruction card retains its standard palette.
 - **All randomness from `rng`** (`rng.random()`, `range(a,b)`, `int(a,b)`, `pick(arr)`). Never `Math.random`, `p.random`, or unseeded `p.noise`; if noise is needed, call `p.noiseSeed(rng.int(0, 1e9))` first. Same seed must give the same image.
 - Draw in the `W`×`H` space and respect `MARGIN` unless the instruction implies otherwise. Leave the bottom ~60px clear for the footer.
 - No state outside the function; no `setup`/`draw` loop, no async, no DOM. Should render in well under a second.
