@@ -77,3 +77,15 @@ Random seed enters a new seed without replacing the current render. Explore four
 ## Instruction library
 
 Search by instruction ID, title, original text, credit or category, and narrow results using the category selector. Search terms are matched together with the selected category. Filtering does not replace the last successful render. Loading a bookmarked seed clears filters so the saved instruction is available. Categories live separately in `instructions/catalog.js` to avoid editing frozen artwork; instructions without a catalog entry appear as Uncategorized.
+
+## Permanent artwork archive
+
+After reviewing a render from a clean, committed checkout, explicitly archive the approved package:
+
+```sh
+npm run archive -- add renders/post-001/bands
+npm run archive -- list
+npm run archive -- verify archive/post-001
+```
+
+The archive copies the exact original PNGs, caption, manifest and optional contact sheet after checking expected filenames, PNG headers, sizes and SHA-256 checksums. Each post number is unique; existing archive directories are never overwritten. Dirty or unidentified source revisions are rejected. The archive is local, not a publication action or a backup. Generated packages are ignored by Git; back up the archive separately. Set `DAILY_GENERATIVE_ARCHIVE` to an external archive location if preferred. The list is derived from manifests, not a separate database.
