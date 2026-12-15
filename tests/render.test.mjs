@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 
 let browser, page;
 const errors = [];
-const ids = ['grid-walk', 'bands', 'nearest'];
+const ids = ['grid-walk', 'bands', 'nearest', '20261214'];
 
 before(async () => {
   browser = await chromium.launch(process.env.CHROME_PATH
@@ -227,8 +227,36 @@ test('loading a bookmarked seed clears incompatible instruction filters', async 
   await entry.getByRole('button', { name: 'Remove', exact: true }).click();
 });
 
+test('bundled EB Garamond loads offline and applies to the draft card and footer', async () => {
+  await page.context().setOffline(true);
+  try {
+    await page.reload();
+    await page.waitForFunction(() => window.machineReady === true);
+    const used = await page.evaluate(() => {
+      const fonts = {};
+      const original = P.text;
+      try {
+        for (const id of ['20261214', 'bands']) {
+          fonts[id] = [];
+          P.text = function (...args) {
+            fonts[id].push(this.drawingContext.font);
+            return original.apply(this, args);
+          };
+          renderFrames(id, 1, 'offline-font', 1);
+        }
+      } finally { P.text = original; }
+      return { fonts, loaded: document.fonts.check('56px "EB Garamond"') };
+    });
+    assert.equal(used.loaded, true);
+    assert.ok(used.fonts['20261214'].length >= 4);
+    assert.ok(used.fonts['20261214'].every(font => font.includes('EB Garamond')));
+    assert.ok(used.fonts.bands.every(font => font.includes('Georgia')));
+  } finally { await page.context().setOffline(false); }
+});
+
 test('high-density print rendering is deterministic and leaves standard output unchanged', async () => {
-  const args = ['bands', 1, 'print-test', 1];
+  for (const id of ['bands', '20261214']) {
+  const args = [id, 1, 'print-test', 1];
   const normal = await page.evaluate(args => renderFrames(...args), args);
   const print = await page.evaluate(args => renderPrintFrames(...args, 2), args);
   const repeat = await page.evaluate(args => renderPrintFrames(...args, 2), args);
@@ -240,4 +268,5 @@ test('high-density print rendering is deterministic and leaves standard output u
     assert.equal(bytes.readUInt32BE(20), 2700);
   }
   assert.deepEqual(await page.evaluate(args => renderFrames(...args), args), normal);
+  }
 });

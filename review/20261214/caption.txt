@@ -1,0 +1,9 @@
+No. 001 — 20261214
+
+"Start with three line segments that do not touch one another.
+Add another line segment only touches two of the existing line segments. 
+Loop over the previous instruction 996 times"
+
+Executed 6 times · seed test
+
+#generativeart #creativecoding #p5js #instructionart
