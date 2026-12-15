@@ -129,3 +129,36 @@ test('reconcile-only never creates or publishes media', async () => {
 test('container errors stop before publication', async () => {
   await assert.rejects(waitUntilReady({ get: async () => ({ status_code: 'EXPIRED' }) }, '123', async () => {}), /EXPIRED/);
 });
+
+test('queue empty pauses without a post reservation or Instagram request', async () => {
+  const f = setup();
+  const cfg = { ...config, queue: { schemaVersion: 1, whenEmpty: 'pause', entries: [] } };
+  assert.equal((await f.run({ config: cfg })).status, 'queue-empty');
+  assert.equal(f.store.state().nextPost, 2); assert.equal(f.prepared(), 0); assert.equal(f.api.requests.length, 0);
+  assert.equal(f.store.state().days['2026-12-16'], undefined);
+});
+
+test('unpreserved queue items do not consume a post number', async () => {
+  const f = setup();
+  const cfg = { ...config, queue: { schemaVersion: 1, whenEmpty: 'pause', entries: [{ key: 'next', instruction: 'draft' }] } };
+  assert.equal((await f.run({ config: cfg, isApproved: async () => false })).status, 'instruction-not-ready');
+  assert.equal(f.store.state().nextPost, 2); assert.equal(f.api.requests.length, 0);
+});
+
+test('queued instruction stays reserved on failure and the next item is used on the following day', async () => {
+  const f = setup();
+  const cfg = { ...config, queue: { schemaVersion: 1, whenEmpty: 'pause', entries: [
+    { key: 'arcs', instruction: 'arcs' }, { key: 'lines', instruction: 'lines' },
+  ] } };
+  f.api.failChildOnce = true;
+  await assert.rejects(f.run({ config: cfg }));
+  assert.equal(f.store.state().days['2026-12-16'].instruction, 'arcs');
+  assert.equal(f.store.state().days['2026-12-16'].queueKey, 'arcs');
+  await f.run({ config: cfg });
+  assert.equal(f.store.state().days['2026-12-16'].status, 'published');
+  await f.run({ config: cfg, date: '2026-12-17' });
+  assert.equal(f.store.state().days['2026-12-17'].instruction, 'lines');
+  assert.equal(f.store.state().days['2026-12-17'].post, 3);
+  assert.equal((await f.run({ config: cfg, date: '2026-12-18' })).status, 'queue-empty');
+  assert.equal(f.store.state().nextPost, 4);
+});

@@ -1,8 +1,41 @@
 # Daily publishing for As Interpreted
 
-The **Daily Instagram** Actions workflow runs at **10:15 a.m. America/Chicago**, including daylight-saving changes. GitHub schedules can be delayed. The selected instruction is configured in `config/instagram.json`, with six executions and the white-on-black card without a visible seed. The Chicago calendar date is the seed. No new instruction is drafted automatically. A newly merged instruction must join the history baseline in its separate preservation PR before the production workflow's baseline gate permits publication.
+The **Daily Instagram** Actions workflow checks readiness at **8 a.m. America/Chicago** and publishes at **10:15 a.m. America/Chicago**, including daylight-saving changes. GitHub schedules can be delayed. Approved instructions are consumed in order from `config/instruction-queue.json`, with six executions and the white-on-black card without a visible seed. The Chicago calendar date is the seed. An empty queue pauses publication. No new instruction is drafted automatically. A newly merged instruction must join the history baseline in its separate preservation PR before the production workflow's baseline gate permits publication.
 
 The account, instruction, API host/version, style, and manual post 001 receipt are in `config/instagram.json`. Post 001 was already published on December 15, 2026; the cloud ledger starts at **002** and skips that first day. The account ID and username must both match before publishing. Unified Login requests go to `graph.facebook.com`; this is not the older Instagram Login token-refresh flow.
+
+## Preparing several instructions ahead
+
+1. Add several notes to `inbox/`, one file per instruction, using valid hyphenated filenames and the format in `inbox/README.md`.
+2. Draft and review them together. Each instruction still gets six review executions, its verbatim quote, and its own drawing script. Do not publish private notes as caption text.
+3. Add their stable instruction IDs to `config/instruction-queue.json` in the desired publication order. This can be prepared in the same draft PR; only merged, preserved artwork is ready for production.
+4. Approve and merge the draft batch, then merge its separate preservation PR. The daily workflow takes one approved queue entry per day.
+
+Example queue (illustrative IDs; add only real approved instructions):
+
+```json
+{
+  "schemaVersion": 1,
+  "whenEmpty": "pause",
+  "entries": [
+    { "key": "002-20261215", "instruction": "002-20261215" },
+    { "key": "003-20261216", "instruction": "003-20261216" },
+    { "key": "004-20261217", "instruction": "004-20261217" }
+  ]
+}
+```
+
+For already preserved instructions, use `npm run instruction:queue -- list`, `npm run instruction:queue -- add <id> [unique-key]`, or `npm run instruction:queue -- remove <key>`, then review and merge the configuration change. Keys are stable: never rename a consumed key to reorder history. You can reuse a preserved instruction deliberately by giving a new entry its own unique key. Reordering unconsumed entries changes the upcoming order. Removing a pending entry from configuration does not cancel an already reserved or uncertain publication.
+
+The cloud ledger records the queue key when reserving a post and consumes it only after successful publication. Failed runs resume their original instruction and format; they never skip ahead. Legacy publications from before queues existed consume their matching default entry once, so installing the queue after 002 has posted does not repeat it. Post numbering and date seeds remain independent of instruction IDs.
+
+## The 8 a.m. reminder
+
+If no approved instruction is ready, the workflow opens an issue titled **As Interpreted: daily publishing needs attention**, assigns the repository owner, and mentions them. Continued empty days add one reminder comment per day to the same open issue. Retries on the same date do not duplicate the reminder. A later successful readiness check closes the resolved issue. The issue can also identify an unfinished publication or missing preservation as the blocker.
+
+GitHub handles delivery through the owner's notification preferences; enable email or mobile notifications for assigned issues and mentions. The workflow does not send separate emails or external messages. No notification is opened on a healthy day. The 8 a.m. job has issue-write permission but does not create Instagram media or change the production ledger. At 10:15, an empty queue returns `queue-empty` without a post reservation or publication, preserving the next post number.
+
+To inspect without notifying, run **Daily Instagram → queue-status**, which reads the cloud ledger and reports the next selected instruction and remaining entries. Mode **readiness** performs the same check and sends the configured GitHub reminder if needed; notifications are restricted to main. PR runs and previews never send reminders.
 
 ## Cloudflare R2 setup
 
@@ -27,12 +60,12 @@ Sources: [R2 S3 setup](https://developers.cloudflare.com/r2/get-started/s3/), [t
 ## Verification and activation
 
 1. Review and merge the workflow PR. The **Instagram connection** PR check makes read-only account/quota calls using the saved secret. When R2 secrets are present, it also verifies private object read/write, atomic conditional updates, and an externally fetchable presigned URL. It never creates an Instagram post.
-2. After merge, Actions → **Daily Instagram** → **Run workflow** → mode **preview**, branch **main**. Download `daily-preview` and inspect the PNGs, JPEG copies, and caption. Preview does not touch production state or publish. Its post number is provisional unless storage is configured in the environment; the Actions preview intentionally receives no secrets.
+2. After merge, Actions → **Daily Instagram** → **Run workflow** → mode **preview**, branch **main**. Download `daily-preview` and inspect the PNGs, JPEG copies, and caption. Preview does not touch production state or publish. Its post number and queue selection are provisional unless storage is configured in the environment; the Actions preview intentionally receives no secrets and cannot see which queue entries have been consumed. Use **queue-status** to inspect the actual cloud selection.
 3. Run **Instagram connection** manually from main to verify all configured secrets. Saving secrets does not itself trigger a workflow.
 4. Under GitHub **Settings → Secrets and variables → Actions → Variables**, add `INSTAGRAM_DAILY_ENABLED` with value `true` when ready for unattended daily publishing. Before then, scheduled runs do nothing and manual publish refuses to post.
 5. For a supervised first publication, set the variable and run **Daily Instagram → publish** from **main**, inspect its permalink and receipt, then leave the schedule active. Do not also post that day's set manually. The first bootstrap date is already marked published, so running publish on that date skips it.
 
-No workflow publishes from a PR, fork, or non-main ref. Manual **check** and **reconcile** modes do not require the activation variable; only **publish** creates media or posts. To pause future posting, set `INSTAGRAM_DAILY_ENABLED=false`. Deleting or rotating secrets also stops access, but pausing is the normal control.
+No workflow publishes from a PR, fork, or non-main ref. Manual **check**, **queue-status**, **readiness**, and **reconcile** modes do not require the activation variable; **rehearse** creates unpublished containers and **publish** can post. The 8 a.m. and 10:15 scheduled jobs both require `INSTAGRAM_DAILY_ENABLED=true`. Set it to `false` to pause the schedule and reminders. Deleting or rotating secrets also stops access, but pausing is the normal control.
 
 ## Stored files and receipts
 
