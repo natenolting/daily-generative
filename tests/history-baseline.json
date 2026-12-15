@@ -40,6 +40,19 @@
       ],
       "post": 1,
       "variations": 6
+    },
+    {
+      "commit": "d570498ca8ba40b1f0ba10c5680260e5977cbe92",
+      "instructions": {
+        "instructions/002-20261215.js": "f8cc4b356a6d1bceafd2406edffaf6e4acd6dccb"
+      },
+      "seeds": [
+        "test",
+        "regression-2",
+        "regression-3"
+      ],
+      "post": 1,
+      "variations": 6
     }
   ]
 }
