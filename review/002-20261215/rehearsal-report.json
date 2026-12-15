@@ -1,0 +1,22 @@
+{
+  "rehearsalId": "430b424f-529d-4f37-a6ae-d2848349e9c8",
+  "instruction": "002-20261215",
+  "seed": "2026-12-15",
+  "provisionalPost": 2,
+  "sourceCommit": "08c44ad9935355dea663ada1a75632cd7fa633bd",
+  "children": [
+    "17894178186485818",
+    "17894178234485818",
+    "17894178258485818",
+    "17894178303485818",
+    "17894178327485818",
+    "17894178375485818",
+    "17894178417485818"
+  ],
+  "parentId": "17894178435485818",
+  "status": "ready-to-publish",
+  "published": false,
+  "productionStateUnchanged": true,
+  "archivePrefix": "asinterpreted/rehearsals/430b424f-529d-4f37-a6ae-d2848349e9c8/archive/post-002",
+  "manifestSha256": "b63790222f855ebf0be1fa7fdbbd8eac3a1780be9bd3f5fa6f41d22d256a3018"
+}
