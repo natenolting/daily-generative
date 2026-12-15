@@ -25,16 +25,19 @@ export async function buildGallery(root, selection, dest) {
       throw new Error('Selected execution not found: ' + key);
     const bytes = files.get(String(entry.execution).padStart(2, '0') + '.png');
     works.push({post: entry.post, execution: entry.execution, bytes,
-      instruction: manifest.instruction.text, medium: entry.medium.trim()});
+      instruction: manifest.instruction.text, credit: manifest.instruction.credit || null,
+      medium: entry.medium.trim()});
   }
   works.sort((a,b) => b.post-a.post || a.execution-b.execution);
   // Public filenames are opaque sequence numbers; no source or seed information.
+  // The credit is public (it is on every instruction card and caption) and always travels with the work.
   const sections = works.map((work,i) => {
     const name = 'work-' + String(i+1).padStart(4,'0') + '.png';
     return {name, bytes: work.bytes, html: '<article id="work-' + (i+1) + '"><img src="images/' + name +
       '" alt="Artwork execution" loading="' + (i===0?'eager':'lazy') + '" decoding="async">' +
       '<div class="label"><p class="instruction">' + escape(work.instruction) +
-      '</p><p class="medium">' + escape(work.medium) + '</p></div></article>'};
+      '</p>' + (work.credit ? '<p class="credit">' + escape(work.credit) + '</p>' : '') +
+      '<p class="medium">' + escape(work.medium) + '</p></div></article>'};
   });
   const html = '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -43,7 +46,7 @@ export async function buildGallery(root, selection, dest) {
     '*{box-sizing:border-box}body{margin:0;background:#fff;color:#222;font:17px/1.65 Georgia,serif}' +
     'header,main{max-width:760px;margin:auto;padding:24px}header{font:13px/1.5 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}' +
     'article{margin:0 0 90px}img{display:block;width:100%;height:auto}.label{max-width:580px;margin:24px auto 0}' +
-    '.instruction{white-space:pre-wrap;margin:0 0 12px}.medium{font:14px/1.5 system-ui,sans-serif;color:#666;white-space:pre-wrap}' +
+    '.instruction{white-space:pre-wrap;margin:0 0 12px}.credit{font-style:italic;margin:0 0 12px}.medium{font:14px/1.5 system-ui,sans-serif;color:#666;white-space:pre-wrap}' +
     '@media(max-width:480px){header,main{padding:16px}article{margin-bottom:56px}}' +
     '</style></head><body><header>Daily Generative</header><main>' +
     sections.map(s=>s.html).join('\n') + '</main></body></html>\n';

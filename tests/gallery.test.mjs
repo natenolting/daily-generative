@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { createManifest } from '../tools/manifest.mjs';
 import { buildGallery } from '../tools/gallery.mjs';
 
-test('public export selects only artwork, original instruction and medium', async () => {
+test('public export selects only artwork, original instruction, credit and medium', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'daily-gallery-'));
   try {
     const archive = path.join(root,'archive');
@@ -16,7 +16,7 @@ test('public export selects only artwork, original instruction and medium', asyn
     const files = ['00-card.png','01.png','02.png','contact-sheet.png'].map((name,i) =>
       ({name,bytes:Buffer.concat([png,Buffer.from([i])])}));
     files.push({name:'caption.txt',bytes:Buffer.from('PRIVATE-CAPTION')});
-    const manifest = createManifest({instruction:{id:'bands',title:'PRIVATE-TITLE',text:'Draw <lines>.\nRepeat.',credit:'PRIVATE-CREDIT'},
+    const manifest = createManifest({instruction:{id:'bands',title:'PRIVATE-TITLE',text:'Draw <lines>.\nRepeat.',credit:'Instruction by Sol <LeWitt>'},
       post:1,seed:'PRIVATE-SEED',variations:2,source:{commit:'a'.repeat(40),dirty:false},browser:'test',files});
     for(const {name,bytes} of files) await writeFile(path.join(dir,name),bytes);
     await writeFile(path.join(dir,'manifest.json'),JSON.stringify(manifest));
@@ -32,6 +32,7 @@ test('public export selects only artwork, original instruction and medium', asyn
     const html=await readFile(path.join(dest,'index.html'),'utf8');
     assert.ok(html.includes('Draw &lt;lines&gt;.\nRepeat.'));
     assert.ok(html.includes('Creative code, p5.js &lt;test&gt;'));
+    assert.ok(html.includes('<p class="credit">Instruction by Sol &lt;LeWitt&gt;</p>'));
     for(const secret of ['PRIVATE-','manifest.json','contact-sheet.png','00-card.png','<script'])
       assert.ok(!html.includes(secret),secret);
     await assert.rejects(buildGallery(archive,selected,dest),/EEXIST/);
