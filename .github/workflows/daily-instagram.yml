@@ -1,0 +1,88 @@
+name: Daily Instagram
+on:
+  schedule:
+    - cron: '15 10 * * *'
+      timezone: America/Chicago
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Preview never publishes. Reconcile checks an uncertain result without republishing.'
+        type: choice
+        options: [preview, check, publish, reconcile]
+        default: preview
+  pull_request:
+    paths:
+      - '.github/workflows/daily-instagram.yml'
+      - 'config/instagram.json'
+      - 'tools/daily-*.mjs'
+      - 'tools/publishing-store.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: asinterpreted-daily-publishing
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'preview')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/daily-instagram.mjs preview
+        id: preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-preview
+          path: ${{ steps.preview.outputs.output }}
+          retention-days: 14
+          if-no-files-found: error
+  publish:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'schedule' && vars.INSTAGRAM_DAILY_ENABLED == 'true') ||
+      (github.event_name == 'workflow_dispatch' && inputs.mode != 'preview'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+        if: github.event_name == 'schedule' || inputs.mode == 'publish'
+      - run: npm test
+        if: github.event_name == 'schedule' || inputs.mode == 'publish'
+      - run: npm run baseline -- check
+        if: github.event_name == 'schedule' || inputs.mode == 'publish'
+      - name: Run checked publishing mode
+        id: daily
+        run: node tools/daily-instagram.mjs "$DAILY_MODE"
+        env:
+          DAILY_MODE: ${{ github.event_name == 'schedule' && 'publish' || inputs.mode }}
+          INSTAGRAM_DAILY_ENABLED: ${{ vars.INSTAGRAM_DAILY_ENABLED }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.daily.outputs.output != ''
+        with:
+          name: daily-publishing-files
+          path: ${{ steps.daily.outputs.output }}
+          retention-days: 14
+          if-no-files-found: ignore

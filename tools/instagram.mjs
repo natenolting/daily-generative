@@ -35,7 +35,7 @@ export async function publicationPlan(root, post, config = {}) {
       'Create individual carousel media containers',
       'Create carousel parent with ordered child IDs and caption',
       'Confirm explicit authorization, publish parent, retrieve permalink and record result'],
-    blockers: [...blockers, 'JPEG delivery, hosting and live API publishing are not implemented'],
+    blockers: [...blockers, 'This command is offline only; configure the separate Daily Instagram workflow and private R2 storage for live publishing'],
     networkRequests: 0, published: false,
   };
 }

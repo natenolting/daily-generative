@@ -1,0 +1,76 @@
+# Daily publishing for As Interpreted
+
+The **Daily Instagram** Actions workflow runs at **10:15 a.m. America/Chicago**, including daylight-saving changes. GitHub schedules can be delayed. Only the approved `20261214` instruction is enabled, with six executions and the white-on-black card without a visible seed. The Chicago calendar date is the seed. No new instruction is drafted automatically.
+
+The account, instruction, API host/version, style, and manual post 001 receipt are in `config/instagram.json`. Post 001 was already published on December 15, 2026; the cloud ledger starts at **002** and skips that first day. The account ID and username must both match before publishing. Unified Login requests go to `graph.facebook.com`; this is not the older Instagram Login token-refresh flow.
+
+## Cloudflare R2 setup
+
+1. Create a private R2 bucket named `asinterpreted`. Keep Public Access disabled; no public domain or `r2.dev` access is needed.
+2. In the R2 overview, open **Manage R2 API Tokens**. Create an account or user API token with **Object Read & Write** permission scoped only to this bucket.
+3. Save its **Access Key ID** and **Secret Access Key**. The Secret Access Key is only shown when created. These are S3 credentials, not the general Cloudflare API token value.
+4. Copy the bucket's **S3 API endpoint** from Settings. It normally resembles `https://<account-id>.r2.cloudflarestorage.com`, with an additional jurisdiction segment if Cloudflare supplies one. Do not append the bucket name.
+5. In GitHub **Settings → Secrets and variables → Actions → Secrets**, save:
+
+| Repository secret | Value |
+| --- | --- |
+| `INSTAGRAM_ACCESS_TOKEN` | The Meta-generated access token, already saved |
+| `R2_ENDPOINT` | The exact HTTPS S3 API endpoint |
+| `R2_BUCKET` | `asinterpreted` |
+| `R2_ACCESS_KEY_ID` | The R2 S3 Access Key ID |
+| `R2_SECRET_ACCESS_KEY` | The R2 S3 Secret Access Key |
+
+No tokens, access keys, or signed download URLs are printed. The runner generates one-hour presigned GET URLs for JPEGs; Meta can fetch them without a public bucket. R2 charges and limits follow the account's plan. Account setup or any billing confirmation is completed by the owner.
+
+Sources: [R2 S3 setup](https://developers.cloudflare.com/r2/get-started/s3/), [temporary download links](https://developers.cloudflare.com/r2/api/s3/presigned-urls/), [atomic conditional operations](https://developers.cloudflare.com/r2/api/s3/api/).
+
+## Verification and activation
+
+1. Review and merge the workflow PR. The **Instagram connection** PR check makes read-only account/quota calls using the saved secret. When R2 secrets are present, it also verifies private object read/write, atomic conditional updates, and an externally fetchable presigned URL. It never creates an Instagram post.
+2. After merge, Actions → **Daily Instagram** → **Run workflow** → mode **preview**, branch **main**. Download `daily-preview` and inspect the PNGs, JPEG copies, and caption. Preview does not touch production state or publish. Its post number is provisional unless storage is configured in the environment; the Actions preview intentionally receives no secrets.
+3. Run **Instagram connection** manually from main to verify all configured secrets. Saving secrets does not itself trigger a workflow.
+4. Under GitHub **Settings → Secrets and variables → Actions → Variables**, add `INSTAGRAM_DAILY_ENABLED` with value `true` when ready for unattended daily publishing. Before then, scheduled runs do nothing and manual publish refuses to post.
+5. For a supervised first publication, set the variable and run **Daily Instagram → publish** from **main**, inspect its permalink and receipt, then leave the schedule active. Do not also post that day's set manually. The first bootstrap date is already marked published, so running publish on that date skips it.
+
+No workflow publishes from a PR, fork, or non-main ref. Manual **check** and **reconcile** modes do not require the activation variable; only **publish** creates media or posts. To pause future posting, set `INSTAGRAM_DAILY_ENABLED=false`. Deleting or rotating secrets also stops access, but pausing is the normal control.
+
+## Stored files and receipts
+
+R2 contains:
+
+```text
+asinterpreted/state.json
+asinterpreted/archive/post-001/...
+asinterpreted/archive/post-002/00-card.png
+asinterpreted/archive/post-002/01.png ... 06.png
+asinterpreted/archive/post-002/caption.txt
+asinterpreted/archive/post-002/manifest.json
+asinterpreted/archive/post-002/publication.json
+asinterpreted/delivery/post-002/00-card.jpg ... 06.jpg
+asinterpreted/checks/<random-id>.json
+```
+
+The first existing card/artworks are copied unchanged from their approved review package on initialization. The initial manual post's URL, timestamp, and manifest hash are retained in `state.json`. The originals, caption, manifest, and review contact sheet are uploaded before new JPEGs. A manifest uploaded last marks a complete archive. Archive and delivery objects are write-once; mismatched retries stop rather than replacing them. JPEG copies use quality 95 and 4:4:4 chroma sampling, retaining 1080×1350 dimensions. Original PNGs are not converted or overwritten.
+
+The state ledger uses atomic compare-and-swap writes and a 30-minute lease, plus a single GitHub concurrency group. Workflow runs have a 20-minute timeout. Never delete `state.json`: it tracks which days and post numbers were used. Durable R2 storage is the source of truth; GitHub run artifacts expire after 14 days and are only a convenient preview/download. Back up the bucket separately if desired. Tiny `checks/` objects can be periodically removed without affecting publication history; do not apply blanket expiry to the archive or ledger.
+
+## Failure recovery
+
+- GitHub marks a failed run and uses the owner's normal Actions notification preferences. No messages or emails are sent by project code.
+- If rendering or child-container creation stops, use **Re-run failed jobs** on that original run. It uses the original source revision and reserved post number, reuses immutable archived bytes and known container IDs, and checks processing status before publishing.
+- If the final publish request loses its response, the ledger marks it uncertain. A retry **does not publish again**. Use **Daily Instagram → reconcile** on main; it looks for one exact caption match in recent media and records the ID, URL, and time if found. If no unambiguous match exists, it stops for inspection. Check Instagram before any manual recovery. Container expiry also requires operator review rather than automatically making a second public post.
+- A successful publish followed by a failed receipt write stores the media ID and can finish recording it through reconcile. Future days are blocked while an earlier post remains unresolved.
+- A canceled run may hold its lease for up to 30 minutes. Wait for expiration before retrying; do not remove a lease while a job might still be running.
+- If Meta rejects the token, stop and generate/reconnect credentials in Meta, then replace the repository secret. A configuration labeled non-expiring can still be revoked; the workflow does not assume permanent access.
+
+The legacy local `publication` command does not automatically read the cloud ledger. Do not use its local next-number result to allocate cloud post numbers. For manually published future posts, pause automation and reconcile the cloud ledger before resuming; that manual-import operation is not automated yet.
+
+## Local commands
+
+```sh
+npm run instagram:daily -- preview
+npm run instagram:daily -- check
+npm run instagram:daily -- reconcile
+```
+
+Use a clean committed checkout. Preview needs no credentials. Check needs `INSTAGRAM_ACCESS_TOKEN`; reconcile additionally needs the four R2 variables. Live publish also requires `INSTAGRAM_DAILY_ENABLED=true`. Never put secret values in command arguments or shell history. Local `.env` files are not automatically loaded.

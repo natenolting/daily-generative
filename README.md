@@ -37,7 +37,7 @@ New instructions can opt into `font: 'EB Garamond'` for their instruction card a
 
 ## Ideas for later
 
-- Scheduled job (e.g. GitHub Actions + headless browser) that renders the day's carousel and publishes it through the Instagram API.
+- Expand the approved-instruction rotation used by the daily publishing workflow.
 - Follower-submitted instructions, executed as their own series.
 
 ## Rendering regression tests
@@ -128,9 +128,9 @@ This is a single-user manual workflow. Duplicate post records and duplicate norm
 
 Run `npm run instagram -- plan 1` for an archived, explicitly queued post. Scheduled posts must be due. The command verifies the package, checks publication history, lists the ordered carousel frames and caption, and reports missing configuration and delivery requirements. It never sends network requests, uploads files or publishes.
 
-Planned integration uses [Instagram API with Instagram Login](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/) for a professional account, with the basic and content publishing permissions. Set `INSTAGRAM_API_VERSION`, `INSTAGRAM_ACCOUNT_ID` and `INSTAGRAM_ACCESS_TOKEN` through your environment or secret manager when preparing for live integration. Never commit tokens or place them in browser code. The preflight only checks configuration presence/format, not token validity. Local .env files are ignored, but not automatically loaded.
+The separate daily publisher uses [Instagram API with Unified Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login), a professional account, and private Cloudflare R2 storage. The existing offline planner still accepts `INSTAGRAM_API_VERSION`, `INSTAGRAM_ACCOUNT_ID`, and token-presence settings. Never commit tokens or put them in browser code. The offline preflight checks configuration presence/format, not token validity. Local .env files are ignored, but not automatically loaded.
 
-Live publishing is deliberately not implemented yet. It requires JPEG delivery copies, accessible HTTPS image hosting, verified API permissions, container readiness handling, an explicit publish authorization and durable reconciliation of ambiguous network results before retrying. Keep the original archived PNGs unchanged. Test with a dedicated account before enabling live publication. The preflight is not a guarantee of API acceptance.
+The daily workflow renders six executions, archives originals privately, delivers JPEG copies through temporary URLs, polls container readiness, publishes one carousel, and saves a durable publication receipt. It is disabled until the `INSTAGRAM_DAILY_ENABLED` repository variable is set to `true`. See [Daily Instagram setup](docs/daily-instagram.md) for secrets, activation, preview, and recovery steps. The local queue and archive remain separate from the daily cloud ledger.
 
 ## Continuous integration
 
