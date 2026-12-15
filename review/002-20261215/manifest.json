@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "rendererVersion": "1.2.0",
+  "instruction": {
+    "id": "002-20261215",
+    "title": "20261215",
+    "text": "Select 1000 points on the canvas\n1. Between two random points from the selected A and B, draw an arc. This arc can not intersect with any other arcs.\n2. Continue with another arc from B to another point, continuing until an intersection occurs.\nLoop back to 1 until all points are connected or no more can be connected.",
+    "credit": null
+  },
+  "post": 2,
+  "seed": "test",
+  "variations": 6,
+  "presentation": {
+    "cardStyle": "artwork"
+  },
+  "renderedAt": "2026-12-15T19:20:17.085Z",
+  "source": {
+    "commit": "08c44ad9935355dea663ada1a75632cd7fa633bd",
+    "dirty": false
+  },
+  "environment": {
+    "node": "v24.14.0",
+    "platform": "win32",
+    "arch": "x64",
+    "browser": "133.0.6943.16"
+  },
+  "files": [
+    {
+      "name": "00-card.png",
+      "size": 140146,
+      "sha256": "c1ac6ae7f9eada047d44456931e37ca62a086ffa0451774bec4cab3a93720fe6"
+    },
+    {
+      "name": "01.png",
+      "size": 155295,
+      "sha256": "64bc8e5f945a9e5d05984fce186e751f75373374c1888d1ea30ccf67f4f2b5c5"
+    },
+    {
+      "name": "02.png",
+      "size": 144965,
+      "sha256": "dda8d7da22494a07ac0b487dd0eebd36775d42545a1f37a32f0d79f5499e9d29"
+    },
+    {
+      "name": "03.png",
+      "size": 137433,
+      "sha256": "924c6d30cb6e21818e34428968af09f855a2c6da2fafd5721b1d58f903cce61f"
+    },
+    {
+      "name": "04.png",
+      "size": 134720,
+      "sha256": "a95d144c2740ce34d680bd2696023e9bc12dfa16878810269a3e891eb216e33f"
+    },
+    {
+      "name": "05.png",
+      "size": 145254,
+      "sha256": "e2546d93803f47a30784ff28b1bb7189763a3344432406d40abf5c48a2f152c8"
+    },
+    {
+      "name": "06.png",
+      "size": 155926,
+      "sha256": "85d7bfe592a748aa80f821b736af1dfe792a3b53eedd5a4610544cb38ea5a3e3"
+    },
+    {
+      "name": "caption.txt",
+      "size": 429,
+      "sha256": "7f84a96d120b070cb8a8a7919888850615aa862e4645c7c16cc49d2b81b1843e"
+    },
+    {
+      "name": "contact-sheet.png",
+      "size": 257171,
+      "sha256": "039401bdc2734429dfecbc798ef8a2fa8cd06222da5f16aca087f0ad9ab4ec4f"
+    }
+  ],
+  "publication": {
+    "status": "unpublished",
+    "publishedAt": null,
+    "url": null
+  }
+}
