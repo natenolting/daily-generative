@@ -1,4 +1,4 @@
-import { readFile, mkdir, appendFile } from 'node:fs/promises';
+import { mkdir, appendFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
@@ -8,10 +8,11 @@ import { localDay, runDaily } from './daily-publisher.mjs';
 import { renderDailyPackage, makeJpegs, prepareDailyPackage, uploadArchive } from './daily-package.mjs';
 import { verifyPackage } from './archive.mjs';
 import { gitProvenance, sha256 } from './manifest.mjs';
+import { loadPublishingConfig, selectInstruction, instructionIsPreserved } from './instruction-queue.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 try {
-  const config = JSON.parse(await readFile(path.join(root, 'config/instagram.json'), 'utf8'));
+  const config = await loadPublishingConfig(root);
   const [mode, ...extra] = process.argv.slice(2);
   if (!['check', 'preview', 'publish', 'reconcile'].includes(mode) || extra.length) throw new Error('Usage: daily-instagram check|preview|publish|reconcile');
   let result;
@@ -28,15 +29,22 @@ try {
     if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `output=${output}\n`);
     if (mode === 'preview') {
       const entry = { seed: date, post: config.bootstrap.post + 1 };
+      let previewState = { days: { [config.bootstrap.date]: { ...config.bootstrap, status: 'published' } } };
       // If storage is configured, preview the actual next number; otherwise label as provisional.
       if (process.env.R2_BUCKET) {
         const stored = await storeFromEnv().get(`${config.username}/state.json`);
-        if (stored) entry.post = JSON.parse(stored.bytes.toString('utf8')).nextPost;
+        if (stored) { previewState = JSON.parse(stored.bytes.toString('utf8')); entry.post = previewState.nextPost; }
       }
-      const dir = await renderDailyPackage({ root, output, config, entry });
-      const verified = await verifyPackage(dir);
-      await makeJpegs(dir, verified.files, config.variations);
-      result = { status: 'preview-only', date, post: entry.post, provisionalPostNumber: !process.env.R2_BUCKET, published: false };
+      const selection = selectInstruction(config, previewState);
+      if (!selection) result = { status: 'queue-empty', published: false };
+      else {
+        const dir = await renderDailyPackage({ root, output, config: { ...config, instruction: selection.instruction }, entry });
+        const verified = await verifyPackage(dir);
+        await makeJpegs(dir, verified.files, config.variations);
+        if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, 'generated=true\n');
+        result = { status: 'preview-only', date, post: entry.post, instruction: selection.instruction,
+          provisionalPostNumber: !process.env.R2_BUCKET, provisionalQueueSelection: !process.env.R2_BUCKET, published: false };
+      }
     } else {
       if (mode === 'publish' && process.env.INSTAGRAM_DAILY_ENABLED !== 'true') throw new Error('Daily publishing is disabled; set INSTAGRAM_DAILY_ENABLED=true only after setup and review');
       if (process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_REF !== 'refs/heads/main') throw new Error('Live publishing and reconciliation must run from main');
@@ -58,8 +66,13 @@ try {
       }
       if (!firstManifest || sha256(firstManifest.bytes) !== config.bootstrap.manifestSha256) throw new Error('Cloud archive for post 001 does not match its recorded receipt');
       result = await runDaily({ config, store, api, sourceCommit: source.commit,
+        isApproved: id => instructionIsPreserved(root, id),
         reconcileOnly: mode === 'reconcile',
-        prepare: entry => prepareDailyPackage({ root, output, config, entry, store }),
+        prepare: async entry => {
+          if (!await instructionIsPreserved(root, entry.instruction)) throw new Error('Selected instruction does not match its approved preservation baseline');
+          return prepareDailyPackage({ root, output,
+            config: { ...config, instruction: entry.instruction, variations: entry.variations ?? config.variations, cardStyle: entry.cardStyle ?? config.cardStyle }, entry, store });
+        },
       });
     }
   }

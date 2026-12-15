@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { selectInstruction } from './instruction-queue.mjs';
 
 export function localDay(now, timeZone = 'America/Chicago') {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
@@ -24,7 +25,7 @@ export async function waitUntilReady(api, id, sleep = ms => new Promise(resolve 
 
 // Checkpoints every external mutation. An uncertain publish is NEVER repeated.
 export async function runDaily({ config, store, api, prepare, sourceCommit, now = () => new Date(),
-  date = localDay(now(), config.timeZone), owner = randomUUID(), reconcileOnly = false, sleep }) {
+  date = localDay(now(), config.timeZone), owner = randomUUID(), reconcileOnly = false, sleep, isApproved = async () => true }) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) !== date) throw new Error('Invalid publication date');
   const stateKey = `${config.username}/state.json`;
   let loaded = await store.get(stateKey);
@@ -54,7 +55,11 @@ export async function runDaily({ config, store, api, prepare, sourceCommit, now 
     if (entry?.status === 'published') return { status: 'already-published', post: entry.post, permalink: entry.permalink };
     if (!entry && reconcileOnly) return { status: 'nothing-to-reconcile' };
     if (!entry) {
-      entry = { date, post: state.nextPost++, seed: date, instruction: config.instruction,
+      const selection = selectInstruction(config, state);
+      if (!selection) return { status: 'queue-empty', published: false };
+      if (!await isApproved(selection.instruction)) return { status: 'instruction-not-ready', instruction: selection.instruction, published: false };
+      entry = { date, post: state.nextPost++, seed: date, ...selection,
+        variations: config.variations, cardStyle: config.cardStyle,
         sourceCommit, status: 'reserved', children: [], createdAt: now().toISOString() };
       state.days[date] = entry;
       await save();
@@ -90,7 +95,7 @@ export async function runDaily({ config, store, api, prepare, sourceCommit, now 
       entry.status = 'prepared';
       await save();
     }
-    if (entry.package.deliveries.length !== config.variations + 1) throw new Error('Incorrect delivery frame count');
+    if (entry.package.deliveries.length !== (entry.variations ?? config.variations) + 1) throw new Error('Incorrect delivery frame count');
     for (let i = entry.children.length; i < entry.package.deliveries.length; i++) {
       const imageUrl = await store.downloadUrl(entry.package.deliveries[i].key);
       const child = await api.post(`${config.accountId}/media`, { image_url: imageUrl, is_carousel_item: 'true' });

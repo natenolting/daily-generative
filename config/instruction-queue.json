@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "whenEmpty": "pause",
+  "entries": [
+    { "key": "002-20261215", "instruction": "002-20261215" }
+  ]
+}

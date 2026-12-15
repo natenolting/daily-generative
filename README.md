@@ -132,6 +132,8 @@ The separate daily publisher uses [Instagram API with Unified Login](https://dev
 
 The daily workflow renders six executions, archives originals privately, delivers JPEG copies through temporary URLs, polls container readiness, publishes one carousel, and saves a durable publication receipt. It is disabled until the `INSTAGRAM_DAILY_ENABLED` repository variable is set to `true`. See [Daily Instagram setup](docs/daily-instagram.md) for secrets, activation, preview, and recovery steps. The local queue and archive remain separate from the daily cloud ledger.
 
+Prepare multiple notes in the inbox, review and preserve the batch, and order the approved IDs in `config/instruction-queue.json`. The daily cloud publisher uses one queue entry per successful post. It checks readiness at 8 a.m. Central and opens an issue assigned to the owner if attention is needed. Publishing at 10:15 pauses when the queue is empty; it does not automatically repeat the previous instruction. The local `npm run queue` tool manages archived packages and is separate from this instruction queue. See the setup guide for queue commands and notification behavior.
+
 ## Continuous integration
 
 The Regression tests workflow runs on pull requests and pushes to main using Node 22 and the locked Playwright dependency. It checks out full Git history for the historical artwork comparison, installs Chromium, runs all regression tests, and smoke-tests rendering, contact sheets, archive verification, queueing and offline Instagram planning. Smoke-test images are available as a short-lived Actions artifact. No production archive, publishing credentials or live publication is involved.

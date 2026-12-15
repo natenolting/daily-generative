@@ -9,10 +9,11 @@ export const postFolder = post => `post-${String(post).padStart(3, '0')}`;
 const typeFor = name => name.endsWith('.png') ? 'image/png' : name.endsWith('.json') ? 'application/json' : 'text/plain; charset=utf-8';
 
 export async function renderDailyPackage({ root, output, config, entry }) {
-  execFileSync(process.execPath, [path.join(root, 'tools/render.mjs'), config.instruction,
+  const instruction = entry.instruction || config.instruction;
+  execFileSync(process.execPath, [path.join(root, 'tools/render.mjs'), instruction,
     '--seed', entry.seed, '--post', String(entry.post), '--seeds', String(config.variations),
     '--card-style', config.cardStyle, '--out', output, '--contact-sheet'], { cwd: root, stdio: 'inherit' });
-  return path.join(output, config.instruction);
+  return path.join(output, instruction);
 }
 
 export async function makeJpegs(dir, files, count) {
