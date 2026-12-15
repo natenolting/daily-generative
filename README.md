@@ -33,6 +33,8 @@ Add a script tag for the new file between the instruction markers in `index.html
 
 Constants available: `W`, `H`, `MARGIN`, `BG`, `INK`, and the `hatch()` helper.
 
+New instructions can opt into `font: 'EB Garamond'` for their instruction card and artwork footers. The font is bundled in `lib/fonts/eb-garamond.css` with its SIL Open Font License. Its font data is embedded so both the studio and headless renderer work offline from `file://`; rendering waits for the font to load. Instructions without a font setting retain Georgia. Renderer version 1.1.0 adds this optional typography setting to standard and print renders.
+
 ## Ideas for later
 
 - Scheduled job (e.g. GitHub Actions + headless browser) that renders the day's carousel and publishes it through the Instagram API.

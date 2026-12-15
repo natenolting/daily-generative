@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Instruction Machine</title>
 <script src="lib/p5.min.js"></script>
+<link rel="stylesheet" href="lib/fonts/eb-garamond.css">
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, sans-serif; margin: 0; background: #f4f2ee; color: #1a1a1a; }
@@ -208,7 +209,7 @@ function fitCardText(p, text, width, height, size, leading, minSize = 18, single
 function drawCard(p, instr, postNo, seed) {
   p.background(BG);
   p.noStroke(); p.fill(INK);
-  p.textFont('Georgia'); p.textAlign(p.LEFT, p.TOP);
+  p.textFont(instr.font || 'Georgia'); p.textAlign(p.LEFT, p.TOP);
   const heading = 'No. ' + pad(postNo) + ' — ' + instr.title;
   const width = W - 2 * MARGIN;
   fitCardText(p, heading, width, 40, 34, 40, 18, true);
@@ -225,10 +226,10 @@ function drawCard(p, instr, postNo, seed) {
   p.textSize(26); p.textLeading(78);
 }
 
-function drawFooter(p, postNo, i, n) {
+function drawFooter(p, postNo, i, n, font = 'Georgia') {
   p.push();
   p.noStroke(); p.fill('#777');
-  p.textFont('Georgia'); p.textSize(24); p.textAlign(p.RIGHT, p.BOTTOM);
+  p.textFont(font); p.textSize(24); p.textAlign(p.RIGHT, p.BOTTOM);
   p.text(`No. ${pad(postNo)} · ${i}/${n}`, W - MARGIN, H - 30);
   p.pop();
 }
@@ -271,7 +272,7 @@ function renderFrames(id, postNo, seed, n) {
     } finally {
       P.pop();
     }
-    drawFooter(P, postNo, i, n);
+    drawFooter(P, postNo, i, n, instr.font);
     frames.push(cnv.elt.toDataURL('image/png'));
   }
   return { frames, caption: makeCaption(instr, postNo, seed, n) };
@@ -306,7 +307,7 @@ window.renderPrintFrames = async function (id, postNo, seed, n, scale) {
               if (instr.ink !== undefined) { p.stroke(instr.ink); p.fill(instr.ink); }
               instr.draw(p, rng);
             } finally { p.pop(); }
-            drawFooter(p, postNo, i, n);
+            drawFooter(p, postNo, i, n, instr.font);
             frames.push(canvas.elt.toDataURL('image/png'));
           }
           resolve({ frames, caption: makeCaption(instr, postNo, seed, n) });
@@ -575,12 +576,15 @@ $('download').onclick = async () => {
 };
 
 new p5(p => {
-  p.setup = () => {
+  p.setup = async () => {
     p.pixelDensity(1);
     cnv = p.createCanvas(W, H);
     cnv.parent('stage');
     p.noLoop();
     P = p;
+    // Wait before exporting any pixels, including offline file:// renders.
+    const faces = await document.fonts.load('56px "EB Garamond"');
+    if (!faces.length) throw new Error('Bundled EB Garamond failed to load');
     renderAll();
     window.machineReady = true;
   };

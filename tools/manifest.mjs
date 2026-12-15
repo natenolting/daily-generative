@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
-export const RENDERER_VERSION = '1.0.0';
+export const RENDERER_VERSION = '1.1.0';
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
 export function gitProvenance(root) {

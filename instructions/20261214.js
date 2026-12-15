@@ -2,6 +2,7 @@
 INSTRUCTIONS.push({
   id: '20261214',
   title: '20261214',
+  font: 'EB Garamond',
   text: 'Start with three line segments that do not touch one another.\nAdd another line segment only touches two of the existing line segments. \nLoop over the previous instruction 996 times',
   bg: '#000000',
   ink: '#ffffff',
