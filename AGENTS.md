@@ -1,6 +1,6 @@
 # daily-generative: agent instructions
 
-Instruction-based generative art for a daily Instagram page, in the spirit of Sol LeWitt's wall drawings. Nate writes instructions; The coding agent acts as the drafter who turns each one into code; seeds produce the daily variations.
+Instruction-based generative art for a daily Instagram page, in the spirit of Sol LeWitt's wall drawings. Nate writes instructions; the coding agent acts as the drafter who turns each one into code; seeds produce the daily variations.
 
 ## Layout
 
@@ -49,12 +49,13 @@ Rules for `draw(p, rng)`:
 
 ## Weekly drafting run
 
-1. `git pull`. If `inbox/` has no `.md` files besides `README.md` and no open `draft/*` PR has an unaddressed comment from Nate, stop: no branch, no PR.
-2. Address redraft comments on open `draft/*` PRs first: revise on that PR's branch, re-render, push, reply to the comment summarising the change.
-3. Run `npm run inbox:validate` before drafting. Report malformed notes to Nate; do not silently rewrite them. For new valid inbox files: create branch `draft/YYYY-MM-DD` from `main`. Delete any `review/` folders for instructions already merged to `main`. For each inbox file:
+1. `git pull` on `main`. If `inbox/` has no `.md` files besides `README.md`, no open `draft/*` PR has an unaddressed comment from Nate, and `npm run baseline -- check` passes, stop: no branch, no PR.
+2. Preserve newly merged artwork: if `npm run baseline -- check` lists instructions and no open `preserve/*` PR already covers them, create branch `preserve/YYYY-MM-DD` from a clean `main`, run `npm run baseline -- add` (it appends one `additional` entry and never edits existing ones), run `npm test`, commit `tests/history-baseline.json`, push, and open a PR titled `Preserve: <titles>`. Keep it separate from any draft PR.
+3. Address redraft comments on open `draft/*` PRs before drafting anything new: revise on that PR's branch, re-render, push, reply to the comment summarising the change.
+4. Run `npm run inbox:validate` before drafting. Report malformed notes to Nate; do not silently rewrite them. For new valid inbox files: create branch `draft/YYYY-MM-DD` from `main`. Delete any `review/` folders for instructions already merged to `main`. For each inbox file:
    - `git mv inbox/<id>.md instructions/<id>.md`, write `instructions/<id>.js`, add its `<script>` line inside the markers in `index.html`.
    - Render six executions using `--seeds 6 --out review --contact-sheet` into `review/<id>/` (use a fresh directory for redrafts and replace obsolete review files only after successful rendering). **Look at the contact-sheet.png and full-size frames as needed.** If any seed is empty, degenerate, clipped, or breaks the instruction, fix and re-render.
-4. Use `.github/PULL_REQUEST_TEMPLATE/draft.md` for review evidence and the approval checklist. Commit, push, open one PR titled `Draft: <titles>`. Body per instruction: the text, the interpretation choices, what `rng` varies, a contact sheet link, and image links of the form `https://github.com/natenolting/daily-generative/blob/<branch>/review/<id>/01.png?raw=true`.
-5. Never merge, never push to `main`, never edit merged instructions unless Nate asks. Merged code is frozen.
+5. Use `.github/PULL_REQUEST_TEMPLATE/draft.md` for review evidence and the approval checklist. Commit, push, open one PR titled `Draft: <titles>`. Body per instruction: the text, the interpretation choices, what `rng` varies, a contact sheet link, and image links of the form `https://github.com/natenolting/daily-generative/blob/<branch>/review/<id>/01.png?raw=true`.
+6. Never merge, never push to `main`, never edit merged instructions unless Nate asks. Merged code is frozen.
 
-After Nate merges an artwork, use a separate preservation PR to append an entry to `additional` in `tests/history-baseline.json` with the merged commit, new instruction blob hashes, review seeds, post number and variation count (same fields as the original baseline). Never replace the original baseline to make tests pass.
+Step 2 is how merged artwork joins the history baseline; it records the merged commit, the new instruction blob hashes, the review seed `test` plus two fixed seeds, post 1 and six variations. Never replace or edit an existing baseline entry to make tests pass.

@@ -11,5 +11,22 @@
     "regression-3"
   ],
   "post": 1,
-  "variations": 4
+  "variations": 4,
+  "additional": [
+    {
+      "commit": "f7f19738c32fb2ea67ac2210e00ac16cd89bcd60",
+      "instructions": {
+        "instructions/bands.js": "9c9467dfc8093b1b1a8843cfaf5ca074a98d68a6",
+        "instructions/grid-walk.js": "f73976cfedd4d554771983a0c1e98cd5b0489f3a",
+        "instructions/nearest.js": "90d737a4651c8f8672e23e58f9edfc24dd0708b7"
+      },
+      "seeds": [
+        "test",
+        "2026-12-01",
+        "regression-3"
+      ],
+      "post": 42,
+      "variations": 4
+    }
+  ]
 }
