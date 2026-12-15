@@ -1,6 +1,6 @@
 # Daily publishing for As Interpreted
 
-The **Daily Instagram** Actions workflow runs at **10:15 a.m. America/Chicago**, including daylight-saving changes. GitHub schedules can be delayed. Only the approved `20261214` instruction is enabled, with six executions and the white-on-black card without a visible seed. The Chicago calendar date is the seed. No new instruction is drafted automatically.
+The **Daily Instagram** Actions workflow runs at **10:15 a.m. America/Chicago**, including daylight-saving changes. GitHub schedules can be delayed. The selected instruction is configured in `config/instagram.json`, with six executions and the white-on-black card without a visible seed. The Chicago calendar date is the seed. No new instruction is drafted automatically. A newly merged instruction must join the history baseline in its separate preservation PR before the production workflow's baseline gate permits publication.
 
 The account, instruction, API host/version, style, and manual post 001 receipt are in `config/instagram.json`. Post 001 was already published on December 15, 2026; the cloud ledger starts at **002** and skips that first day. The account ID and username must both match before publishing. Unified Login requests go to `graph.facebook.com`; this is not the older Instagram Login token-refresh flow.
 
@@ -53,6 +53,18 @@ asinterpreted/checks/<random-id>.json
 The first existing card/artworks are copied unchanged from their approved review package on initialization. The initial manual post's URL, timestamp, and manifest hash are retained in `state.json`. The originals, caption, manifest, and review contact sheet are uploaded before new JPEGs. A manifest uploaded last marks a complete archive. Archive and delivery objects are write-once; mismatched retries stop rather than replacing them. JPEG copies use quality 95 and 4:4:4 chroma sampling, retaining 1080×1350 dimensions. Original PNGs are not converted or overwritten.
 
 The state ledger uses atomic compare-and-swap writes and a 30-minute lease, plus a single GitHub concurrency group. Workflow runs have a 20-minute timeout. Never delete `state.json`: it tracks which days and post numbers were used. Durable R2 storage is the source of truth; GitHub run artifacts expire after 14 days and are only a convenient preview/download. Back up the bucket separately if desired. Tiny `checks/` objects can be periodically removed without affecting publication history; do not apply blanket expiry to the archive or ledger.
+
+## Rehearse a new instruction before publishing
+
+Use **Daily Instagram → Run workflow → rehearse**, enter the registered instruction slug in **instruction**, and select its committed draft branch. For example:
+
+```sh
+gh workflow run daily-instagram.yml --ref codex/draft-002-20261215 -f mode=rehearse -f instruction=002-20261215
+```
+
+This mode renders the draft using the date seed and the current next post number, writes a checksummed package and JPEG copies under a unique `asinterpreted/rehearsals/<id>/` R2 prefix, creates seven real Meta child containers and an ordered parent, and waits for `FINISHED` readiness. It **never calls `media_publish`**, reserves no production post number, and verifies that production state is unchanged. The report and images are available in the `instagram-rehearsal` Actions artifact. Containers expire without becoming public; rerun rehearsal after any draft change rather than publishing an old rehearsal container. The production publisher builds its own approved package later.
+
+Draft artwork is still reviewed and approved by Nate before merge. The rehearsal does not imply artist approval or change the production schedule. Its test namespace may be removed later after review without affecting production archives.
 
 ## Failure recovery
 

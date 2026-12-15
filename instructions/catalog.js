@@ -5,4 +5,5 @@ const INSTRUCTION_CATEGORIES = Object.freeze({
   bands: ['Geometry', 'Lines', 'Repetition', 'Randomness'],
   nearest: ['Geometry', 'Circles', 'Lines', 'Randomness'],
   '20261214': ['Geometry', 'Lines', 'Repetition', 'Randomness'],
+  '002-20261215': ['Geometry', 'Arcs', 'Repetition', 'Randomness'],
 });
