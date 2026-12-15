@@ -1,0 +1,27 @@
+name: Instagram connection
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/instagram-connection.yml'
+      - 'tools/instagram-api.mjs'
+      - 'tools/instagram-check.mjs'
+permissions:
+  contents: read
+jobs:
+  check:
+    # No credentials for forks. This workflow only makes read-only Meta calls.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify asinterpreted and publishing quota without posting
+        run: node tools/instagram-check.mjs
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
