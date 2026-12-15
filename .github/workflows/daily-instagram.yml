@@ -8,8 +8,12 @@ on:
       mode:
         description: 'Preview never publishes. Reconcile checks an uncertain result without republishing.'
         type: choice
-        options: [preview, check, publish, reconcile]
+        options: [preview, check, publish, reconcile, rehearse]
         default: preview
+      instruction:
+        description: 'Registered instruction slug, required only for rehearse; never publishes.'
+        type: string
+        required: false
   pull_request:
     paths:
       - '.github/workflows/daily-instagram.yml'
@@ -49,7 +53,7 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && vars.INSTAGRAM_DAILY_ENABLED == 'true') ||
-      (github.event_name == 'workflow_dispatch' && inputs.mode != 'preview'))
+      (github.event_name == 'workflow_dispatch' && contains(fromJSON('["check","publish","reconcile"]'), inputs.mode)))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -84,5 +88,37 @@ jobs:
         with:
           name: daily-publishing-files
           path: ${{ steps.daily.outputs.output }}
+          retention-days: 14
+          if-no-files-found: ignore
+  rehearse:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'rehearse'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Test cloud archive and Meta containers without publishing
+        id: rehearsal
+        run: node tools/rehearse-instagram.mjs "$REHEARSAL_INSTRUCTION"
+        env:
+          REHEARSAL_INSTRUCTION: ${{ inputs.instruction }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.rehearsal.outputs.output != ''
+        with:
+          name: instagram-rehearsal
+          path: ${{ steps.rehearsal.outputs.output }}
           retention-days: 14
           if-no-files-found: ignore
