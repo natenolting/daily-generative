@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "rendererVersion": "1.0.0",
+  "instruction": {
+    "id": "20261214",
+    "title": "20261214",
+    "text": "Start with three line segments that do not touch one another.\nAdd another line segment only touches two of the existing line segments. \nLoop over the previous instruction 996 times",
+    "credit": null
+  },
+  "post": 1,
+  "seed": "test",
+  "variations": 6,
+  "renderedAt": "2026-12-15T02:52:22.682Z",
+  "source": {
+    "commit": "30105796e581f12716f5a4726fb4d0d0ad348689",
+    "dirty": true
+  },
+  "environment": {
+    "node": "v24.14.0",
+    "platform": "win32",
+    "arch": "x64",
+    "browser": "133.0.6943.16"
+  },
+  "files": [
+    {
+      "name": "00-card.png",
+      "size": 112484,
+      "sha256": "8b4dda5b2ebebdc285006d50409f51e0eb48574720deb8ed859ad54c31b35633"
+    },
+    {
+      "name": "01.png",
+      "size": 335983,
+      "sha256": "cc1cc96baf7682b58934c0ba4c098236f766f40bf83af4145bf9dca702358e49"
+    },
+    {
+      "name": "02.png",
+      "size": 328101,
+      "sha256": "fc69183c7cd9845d3f8b2c11ff20bd5d25af9d2b77645c7286dfbcf2f90980d8"
+    },
+    {
+      "name": "03.png",
+      "size": 319137,
+      "sha256": "3765f1c8ec6acb50d74539c83765a706d5c415d1b62c39d654b773e9ebfab8b8"
+    },
+    {
+      "name": "04.png",
+      "size": 367759,
+      "sha256": "620698ee46298f6b8db62dd9db8a594e3c513afc572f2c23837662b7162b0b1c"
+    },
+    {
+      "name": "05.png",
+      "size": 352595,
+      "sha256": "1cc8cb8cba977b6ecf79d17a485bd75b35d6c676cfd568ec997671057ca0f9a4"
+    },
+    {
+      "name": "06.png",
+      "size": 325076,
+      "sha256": "674e5767e7cc1cd1f2237585cd3dff24538c7bfddfb4c7153298a86ad166da54"
+    },
+    {
+      "name": "caption.txt",
+      "size": 290,
+      "sha256": "633ce70d1a4302ea4b5602ef380f20d406bf0609a0602d86435f5a5047fc75b5"
+    },
+    {
+      "name": "contact-sheet.png",
+      "size": 387420,
+      "sha256": "75199473886b0f2451501fb60aa0553ebec7f4127ff6fd768212b021d9f522ff"
+    }
+  ],
+  "publication": {
+    "status": "unpublished",
+    "publishedAt": null,
+    "url": null
+  }
+}

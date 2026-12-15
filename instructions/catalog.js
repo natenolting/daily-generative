@@ -4,4 +4,5 @@ const INSTRUCTION_CATEGORIES = Object.freeze({
   'grid-walk': ['Geometry', 'Grids', 'Lines', 'Randomness'],
   bands: ['Geometry', 'Lines', 'Repetition', 'Randomness'],
   nearest: ['Geometry', 'Circles', 'Lines', 'Randomness'],
+  '20261214': ['Geometry', 'Lines', 'Repetition', 'Randomness'],
 });

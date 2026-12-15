@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 
 let browser, page;
 const errors = [];
-const ids = ['grid-walk', 'bands', 'nearest'];
+const ids = ['grid-walk', 'bands', 'nearest', '20261214'];
 
 before(async () => {
   browser = await chromium.launch(process.env.CHROME_PATH
