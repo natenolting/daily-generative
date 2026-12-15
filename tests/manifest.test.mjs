@@ -9,12 +9,14 @@ test('manifest preserves render inputs and hashes exact output bytes', () => {
     post: 12, seed: 'example', variations: 1,
     source: { commit: 'a'.repeat(40), dirty: false },
     browser: 'test-browser', files: [{ name: 'caption.txt', bytes }],
+    presentation: { cardStyle: 'artwork' },
     renderedAt: '2026-12-14T00:00:00.000Z',
   });
   assert.equal(manifest.schemaVersion, 1);
   assert.equal(manifest.rendererVersion, RENDERER_VERSION);
   assert.equal(manifest.post, 12);
   assert.equal(manifest.seed, 'example');
+  assert.deepEqual(manifest.presentation, { cardStyle: 'artwork' });
   assert.equal(manifest.variations, 1);
   assert.equal(manifest.source.dirty, false);
   assert.equal(manifest.instruction.id, 'bands');

@@ -20,7 +20,7 @@ try {
   await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
   await page.waitForFunction(() => window.machineReady === true);
   const args = [manifest.instruction.id, manifest.post, manifest.seed, manifest.variations];
-  const normal = await page.evaluate(args => renderFrames(...args), args);
+  const normal = await page.evaluate(args => renderFrames(...args), [...args, manifest.presentation || {}]);
   const names = ['00-card.png', ...Array.from({ length: manifest.variations }, (_, i) => String(i + 1).padStart(2, '0') + '.png')];
   for (const [i, name] of names.entries()) {
     if (sha256(Buffer.from(normal.frames[i].split(',')[1], 'base64')) !== sha256(files.get(name)))

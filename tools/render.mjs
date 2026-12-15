@@ -19,6 +19,7 @@ const { values, positionals } = parseArgs({
   options: {
     list: { type: 'boolean' },
     'contact-sheet': { type: 'boolean', default: false },
+    'card-style': { type: 'string', default: 'standard' },
     columns: { type: 'string', default: '3' },
     seeds: { type: 'string', default: '6' },
     seed: { type: 'string', default: 'test' },
@@ -30,6 +31,8 @@ const { values, positionals } = parseArgs({
 if (positionals.length > 1 || (values.list && positionals.length))
   throw new Error('Supply one instruction ID or --list');
 const id = positionals[0];
+const cardStyle = values['card-style'];
+if (!['standard', 'artwork'].includes(cardStyle)) throw new Error('--card-style must be standard or artwork');
 const columns = Number(values.columns);
 if (!Number.isInteger(columns) || columns < 2 || columns > 5)
   throw new Error('--columns must be an integer from 2 to 5');
@@ -63,7 +66,7 @@ if (values.list || !id) {
 } else {
 
 const t0 = Date.now();
-const result = await page.evaluate(([id, postNo, seed, n]) => renderFrames(id, postNo, seed, n), [id, postNo, seed, n])
+const result = await page.evaluate(args => renderFrames(...args), [id, postNo, seed, n, { cardStyle }])
   .catch(e => { throw new Error(`Render failed for "${id}": ${e.message}\n${errors.join('\n')}`); });
 const ms = Date.now() - t0;
 
@@ -85,6 +88,7 @@ if (values['contact-sheet']) {
 const manifest = createManifest({
   instruction, post: postNo, seed, variations: n, source,
   browser: browser.version(), files,
+  presentation: { cardStyle },
 });
 await mkdir(out, { recursive: true });
 await mkdir(dir); // refuse to overwrite an existing render or publication record

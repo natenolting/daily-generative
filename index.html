@@ -206,9 +206,10 @@ function fitCardText(p, text, width, height, size, leading, minSize = 18, single
   throw new Error('Instruction card text cannot fit at a readable size');
 }
 
-function drawCard(p, instr, postNo, seed) {
-  p.background(BG);
-  p.noStroke(); p.fill(INK);
+function drawCard(p, instr, postNo, seed, cardStyle = 'standard') {
+  const artworkStyle = cardStyle === 'artwork';
+  p.background(artworkStyle ? (instr.bg || BG) : BG);
+  p.noStroke(); p.fill(artworkStyle ? (instr.ink || INK) : INK);
   p.textFont(instr.font || 'Georgia'); p.textAlign(p.LEFT, p.TOP);
   const heading = 'No. ' + pad(postNo) + ' — ' + instr.title;
   const width = W - 2 * MARGIN;
@@ -216,13 +217,15 @@ function drawCard(p, instr, postNo, seed) {
   p.text(heading, MARGIN, MARGIN);
   fitCardText(p, instr.text, width, H - 2 * MARGIN - 260, 56, 78);
   p.text(instr.text, MARGIN, MARGIN + 140, W - 2 * MARGIN, H - 2 * MARGIN - 260);
-  p.fill('#777');
+  p.fill(artworkStyle ? (instr.ink || INK) : '#777');
   if (instr.credit) {
     fitCardText(p, instr.credit, width, 30, 26, 30, 18, true);
     p.text(instr.credit, MARGIN, H - MARGIN - 70);
   }
-  fitCardText(p, 'seed ' + seed, width, 30, 26, 30, 18, true);
-  p.text('seed ' + seed, MARGIN, H - MARGIN - 30);
+  if (!artworkStyle) {
+    fitCardText(p, 'seed ' + seed, width, 30, 26, 30, 18, true);
+    p.text('seed ' + seed, MARGIN, H - MARGIN - 30);
+  }
   p.textSize(26); p.textLeading(78);
 }
 
@@ -248,7 +251,8 @@ ${instr.credit ? instr.credit + '\n' : ''}Executed ${n} times · seed ${seed}
 let P, cnv;
 
 // Returns { frames: [dataURL...], caption }. Frame 0 is the instruction card.
-function renderFrames(id, postNo, seed, n) {
+function renderFrames(id, postNo, seed, n, { cardStyle = 'standard' } = {}) {
+  if (!['standard', 'artwork'].includes(cardStyle)) throw new Error('Unknown card style');
   if (!P || !cnv) throw new Error('Renderer is not ready');
   if (!Number.isSafeInteger(postNo) || postNo < 1) throw new Error('Post number must be a positive integer');
   if (!Number.isInteger(n) || n < 1 || n > 9) throw new Error('Outputs must be an integer from 1 to 9');
@@ -256,7 +260,7 @@ function renderFrames(id, postNo, seed, n) {
   const instr = INSTRUCTIONS.find(i => i.id === id);
   if (!instr) throw new Error('Unknown instruction: ' + id);
   const frames = [];
-  drawCard(P, instr, postNo, seed);
+  drawCard(P, instr, postNo, seed, cardStyle);
   frames.push(cnv.elt.toDataURL('image/png'));
   for (let i = 1; i <= n; i++) {
     const rng = makeRng(`${seed}:${instr.id}:${i}`);
@@ -281,7 +285,8 @@ window.renderFrames = renderFrames;
 
 // Render at higher pixel density without changing logical coordinates or seed.
 // Use a separate p5 instance so the normal carousel renderer is untouched.
-window.renderPrintFrames = async function (id, postNo, seed, n, scale) {
+window.renderPrintFrames = async function (id, postNo, seed, n, scale, { cardStyle = 'standard' } = {}) {
+  if (!['standard', 'artwork'].includes(cardStyle)) throw new Error('Unknown card style');
   if (!Number.isInteger(scale) || scale < 2 || scale > 5)
     throw new Error('Print scale must be an integer from 2 to 5');
   const instr = INSTRUCTIONS.find(i => i.id === id);
@@ -297,7 +302,7 @@ window.renderPrintFrames = async function (id, postNo, seed, n, scale) {
           canvas.parent('stage');
           p.noLoop();
           const frames = [];
-          drawCard(p, instr, postNo, seed);
+          drawCard(p, instr, postNo, seed, cardStyle);
           frames.push(canvas.elt.toDataURL('image/png'));
           for (let i = 1; i <= n; i++) {
             const rng = makeRng(seed + ':' + instr.id + ':' + i);
