@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "accountId": "17841474574518634",
+  "username": "asinterpreted",
+  "apiHost": "https://graph.facebook.com",
+  "apiVersion": "v27.0",
+  "instruction": "20261214",
+  "variations": 6,
+  "cardStyle": "artwork",
+  "timeZone": "America/Chicago",
+  "dailyTime": "10:15",
+  "bootstrap": {
+    "date": "2026-12-15",
+    "post": 1,
+    "seed": "test",
+    "permalink": "https://www.instagram.com/p/Dg-eNj6kYoA/",
+    "publishedAt": "2026-12-15T16:36:13.000Z",
+    "manifestSha256": "3dbaec60566819ce655af54b379217378382bd19494d709dc0af2c1095a1ed95"
+  }
+}

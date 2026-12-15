@@ -9,6 +9,7 @@
     "queue": "node tools/queue.mjs",
     "publication": "node tools/publish.mjs",
     "instagram": "node tools/instagram.mjs",
+    "instagram:daily": "node tools/daily-instagram.mjs",
     "print": "node tools/print.mjs",
     "vector": "node tools/vector.mjs",
     "gallery": "node tools/gallery.mjs",
@@ -16,5 +17,10 @@
   },
   "devDependencies": {
     "playwright": "1.50.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1190.0",
+    "@aws-sdk/s3-request-presigner": "3.1190.0",
+    "sharp": "0.35.6"
   }
 }
