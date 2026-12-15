@@ -254,6 +254,34 @@ test('bundled EB Garamond loads offline and applies to the draft card and footer
   } finally { await page.context().setOffline(false); }
 });
 
+test('artwork-style card omits the seed, uses artwork colors, and preserves all six artwork PNGs', async () => {
+  const args = ['20261214', 1, 'test', 6];
+  const original = await page.evaluate(args => renderFrames(...args), args);
+  const styled = await page.evaluate(args => renderFrames(...args, { cardStyle: 'artwork' }), args);
+  assert.deepEqual(styled.frames.slice(1), original.frames.slice(1));
+  assert.equal(styled.caption, original.caption);
+  assert.notEqual(styled.frames[0], original.frames[0]);
+  assert.deepEqual(await page.evaluate(args => renderFrames(...args, { cardStyle: 'artwork' }), args), styled);
+  const card = await page.evaluate(() => {
+    const text = [], original = P.text;
+    P.text = function (...args) { text.push(String(args[0])); return original.apply(this, args); };
+    try {
+      drawCard(P, INSTRUCTIONS.find(i => i.id === '20261214'), 1, 'test', 'artwork');
+      const data = P.drawingContext.getImageData(0, 0, W, H).data;
+      let white = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] === 255 && data[i + 1] === 255 && data[i + 2] === 255) white++;
+      }
+      return { text, corner: Array.from(data.slice(0, 4)), white };
+    } finally { P.text = original; }
+  });
+  assert.deepEqual(card.corner, [0, 0, 0, 255]);
+  assert.ok(card.white > 1000);
+  assert.equal(card.text.length, 2);
+  assert.ok(card.text.every(text => !text.includes('seed test')));
+  await assert.rejects(page.evaluate(args => renderFrames(...args, { cardStyle: 'unknown' }), args));
+});
+
 test('high-density print rendering is deterministic and leaves standard output unchanged', async () => {
   for (const id of ['bands', '20261214']) {
   const args = [id, 1, 'print-test', 1];
@@ -268,5 +296,10 @@ test('high-density print rendering is deterministic and leaves standard output u
     assert.equal(bytes.readUInt32BE(20), 2700);
   }
   assert.deepEqual(await page.evaluate(args => renderFrames(...args), args), normal);
+  if (id === '20261214') {
+    const styled = await page.evaluate(args => renderPrintFrames(...args, 2, { cardStyle: 'artwork' }), args);
+    assert.deepEqual(styled.frames.slice(1), print.frames.slice(1));
+    assert.notEqual(styled.frames[0], print.frames[0]);
+  }
   }
 });
