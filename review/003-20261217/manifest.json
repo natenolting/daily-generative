@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "rendererVersion": "1.2.0",
+  "instruction": {
+    "id": "003-20261217",
+    "title": "No. 002 - 20261217",
+    "text": "Start by finding 1000 evenly spaced points on the canvas.\n1. Pick one point and make a circle centered on that point; its radius is 1% of the canvas's average height and width.\nIf this circle overlaps any other circle, invert the fill where the two overlap.\nLoop back to 1 for the remaining 999 points, increasing the circle radius by 0.1% each time the loop runs.",
+    "credit": null
+  },
+  "post": 3,
+  "seed": "test",
+  "variations": 6,
+  "presentation": {
+    "cardStyle": "artwork"
+  },
+  "renderedAt": "2026-12-16T04:59:29.760Z",
+  "source": {
+    "commit": "4623fc4fb96011d054f891e67fef4260db39b5d1",
+    "dirty": true
+  },
+  "environment": {
+    "node": "v24.14.0",
+    "platform": "win32",
+    "arch": "x64",
+    "browser": "133.0.6943.16"
+  },
+  "files": [
+    {
+      "name": "00-card.png",
+      "size": 162424,
+      "sha256": "56fbc73ff7d31121f65a8708cc492172bbf8dff9df7dae8f81c1b4793ed79684"
+    },
+    {
+      "name": "01.png",
+      "size": 1338298,
+      "sha256": "f1428cf06b968a1b33d8cdae37b893c4f35eeb340457cdf2370ca4ce3807f5af"
+    },
+    {
+      "name": "02.png",
+      "size": 1334417,
+      "sha256": "88b1a59892ebd21e810fb4fa2b953367671a6b88ecdbbc9b10cfc4e010c8786b"
+    },
+    {
+      "name": "03.png",
+      "size": 1334253,
+      "sha256": "3b95fd4a99150d895db0087861253a1ad6fd0c736354a034f8395aa5e6df6289"
+    },
+    {
+      "name": "04.png",
+      "size": 1336381,
+      "sha256": "afb354c0a93024a1cb8174ff52a9910b01e8b1f4f86c835b0b35ae4bc40543eb"
+    },
+    {
+      "name": "05.png",
+      "size": 1344027,
+      "sha256": "1ee2b93f3206f5076a8760f5d880c15e904ae5640275c878d97a9f7f2e7a34e4"
+    },
+    {
+      "name": "06.png",
+      "size": 1334929,
+      "sha256": "f6947b00df3a75c9bdbb7421a358d2490c0ec6a471a317c874b69891d66c5021"
+    },
+    {
+      "name": "caption.txt",
+      "size": 484,
+      "sha256": "7c1c1d55f8425716126c65c91b7aa1a444f4691a5eeae96e0068f0830a926e15"
+    },
+    {
+      "name": "contact-sheet.png",
+      "size": 939554,
+      "sha256": "0efbf3269920f1c5bcdab87f07710ceeb5bd54e35a19f311b7b835b343096615"
+    }
+  ],
+  "publication": {
+    "status": "unpublished",
+    "publishedAt": null,
+    "url": null
+  }
+}

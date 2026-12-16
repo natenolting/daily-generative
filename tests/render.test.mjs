@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 
 let browser, page;
 const errors = [];
-const ids = ['grid-walk', 'bands', 'nearest', '20261214', '002-20261215'];
+const ids = ['grid-walk', 'bands', 'nearest', '20261214', '002-20261215', '003-20261217'];
 
 before(async () => {
   browser = await chromium.launch(process.env.CHROME_PATH
@@ -200,7 +200,11 @@ test('instruction library filters without replacing the rendered artwork', async
   const preview = await page.locator('#preview').getAttribute('src');
   await page.locator('#instruction-category').selectOption('Circles');
   assert.equal(await page.locator('#instr').inputValue(), 'nearest');
-  assert.match(await page.locator('#instruction-count').innerText(), /1 of/);
+  const circleIds = await page.evaluate(() => INSTRUCTIONS
+    .filter(instruction => INSTRUCTION_CATEGORIES[instruction.id]?.includes('Circles'))
+    .map(instruction => instruction.id));
+  assert.deepEqual(await page.locator('#instr option').evaluateAll(options => options.map(option => option.value)), circleIds);
+  assert.match(await page.locator('#instruction-count').innerText(), new RegExp(`^${circleIds.length} of`));
   assert.match(await page.locator('#instruction-description').innerText(), /Circles/);
   assert.equal(await page.locator('#preview').getAttribute('src'), preview);
   await page.locator('#instruction-search').fill('does-not-exist');
