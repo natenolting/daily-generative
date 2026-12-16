@@ -1,5 +1,7 @@
 # Daily publishing for As Interpreted
 
+The primary readiness and publishing slots remain 8 a.m. and 10:15 a.m. Central. Backup slots at 8:10 a.m. and 10:35 a.m. repeat the same operations if a scheduler event is dropped or delayed. The production ledger prevents a second daily post, and the reminder issue markers prevent duplicate same-day notifications. An unfinished or uncertain publication still blocks automatic republishing and needs recovery.
+
 The **Daily Instagram** Actions workflow checks readiness at **8 a.m. America/Chicago** and publishes at **10:15 a.m. America/Chicago**, including daylight-saving changes. GitHub schedules can be delayed. Approved instructions are consumed in order from `config/instruction-queue.json`, with six executions and the white-on-black card without a visible seed. The Chicago calendar date is the seed. An empty queue pauses publication. No new instruction is drafted automatically. A newly merged instruction must join the history baseline in its separate preservation PR before the production workflow's baseline gate permits publication.
 
 The account, instruction, API host/version, style, and manual post 001 receipt are in `config/instagram.json`. Post 001 was already published on December 15, 2026; the cloud ledger starts at **002** and skips that first day. The account ID and username must both match before publishing. Unified Login requests go to `graph.facebook.com`; this is not the older Instagram Login token-refresh flow.
