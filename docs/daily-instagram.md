@@ -6,6 +6,12 @@ The **Daily Instagram** Actions workflow checks readiness at **8 a.m. America/Ch
 
 The account, instruction, API host/version, style, and manual post 001 receipt are in `config/instagram.json`. Post 001 was already published on December 15, 2026; the cloud ledger starts at **002** and skips that first day. The account ID and username must both match before publishing. Unified Login requests go to `graph.facebook.com`; this is not the older Instagram Login token-refresh flow.
 
+## One-time December 17 verification
+
+`Verify 003 scheduled publication` runs in GitHub Actions at 10:45 a.m. Central on December 17, with a 10:55 backup. It checks 003's production ledger and immutable publication receipt, plus actual scheduled readiness and publishing jobs. It waits up to five minutes for already-running jobs. It reports success or a blocker in one issue assigned to the repository owner, closing that issue on success. Missing or failed scheduled jobs are reported even if a manual post succeeded. The check has no Instagram token and never publishes, reconciles, or writes production storage.
+
+The script is active only on December 17, **2026**, after 10:45 a.m. Central. The cron's annual match is inert in later years. Manual runs default to summary-only; the optional notify input updates the same issue within the target window. Remove this one-time workflow after review if desired. The former Codex device-only reminder is paused.
+
 ## Preparing several instructions ahead
 
 1. Add several notes to `inbox/`, one file per instruction, using valid hyphenated filenames and the format in `inbox/README.md`.
