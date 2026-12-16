@@ -1,0 +1,46 @@
+name: Verify 003 scheduled publication
+on:
+  schedule:
+    - cron: '45,55 10 17 12 *'
+      timezone: America/Chicago
+  workflow_dispatch:
+    inputs:
+      notify:
+        description: 'Update the assigned verification issue (only active December 17, 2026 after 10:45 a.m. Central)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+  issues: write
+concurrency:
+  group: verify-003-scheduled-publication
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --omit=dev
+      - name: Verify publication and actual scheduled jobs
+        run: |
+          if [ "$NOTIFY" = "true" ]; then
+            node tools/verify-scheduled-publication.mjs --notify
+          else
+            node tools/verify-scheduled-publication.mjs
+          fi
+        env:
+          NOTIFY: ${{ github.event_name == 'schedule' || inputs.notify }}
+          GH_TOKEN: ${{ github.token }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
