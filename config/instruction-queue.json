@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "whenEmpty": "pause",
   "entries": [
-    { "key": "002-20261215", "instruction": "002-20261215" }
+    { "key": "002-20261215", "instruction": "002-20261215" },
+    { "key": "003-20261217", "instruction": "003-20261217" }
   ]
 }

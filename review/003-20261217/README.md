@@ -10,4 +10,4 @@ Validation: inbox validator passed. Geometry tests cover 32 seeds, all 500 disti
 
 The initial regression run exposed a library test's fixed assumption that only one instruction had the Circles category. Updated that test to compare the filtered options with catalog metadata; the subsequent complete suite passed.
 
-This is review material only. No queue entry added, no publication reserved, and no Instagram post created. After artist approval and merge, add the artwork to the historical baseline through a separate preservation PR.
+Nate approved this interpretation and requested queuing it after 002. The draft queue now lists 002 followed by 003. No publication reserved and no Instagram post created. After merge, add the artwork to the historical baseline through a separate preservation PR before production publishing.
