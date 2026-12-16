@@ -1,9 +1,9 @@
 No. 003 — No. 002 - 20261217
 
-"Start by finding 1000 evenly spaced points on the canvas.
+"Start by finding 500 evenly spaced points on the canvas.
 1. Pick one point and make a circle centered on that point; its radius is 1% of the canvas's average height and width.
 If this circle overlaps any other circle, invert the fill where the two overlap.
-Loop back to 1 for the remaining 999 points, increasing the circle radius by 0.1% each time the loop runs."
+Loop back to 1 for the remaining 499 points, increasing the circle radius by 0.15% each time the loop runs."
 
 Executed 6 times · seed test
 
