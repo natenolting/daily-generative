@@ -1,9 +1,11 @@
 name: Daily Instagram
 on:
   schedule:
-    - cron: '0 8 * * *'
+    # Backup slots recover a dropped scheduler event. The ledger/issue markers
+    # make a second successful invocation on the same day idempotent.
+    - cron: '0,10 8 * * *'
       timezone: America/Chicago
-    - cron: '15 10 * * *'
+    - cron: '15,35 10 * * *'
       timezone: America/Chicago
   workflow_dispatch:
     inputs:
@@ -58,7 +60,7 @@ jobs:
   publish:
     if: >-
       github.ref == 'refs/heads/main' &&
-      ((github.event_name == 'schedule' && github.event.schedule == '15 10 * * *' && vars.INSTAGRAM_DAILY_ENABLED == 'true') ||
+      ((github.event_name == 'schedule' && github.event.schedule == '15,35 10 * * *' && vars.INSTAGRAM_DAILY_ENABLED == 'true') ||
       (github.event_name == 'workflow_dispatch' && contains(fromJSON('["check","publish","reconcile"]'), inputs.mode)))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -98,7 +100,7 @@ jobs:
           if-no-files-found: ignore
   readiness:
     if: >-
-      (github.event_name == 'schedule' && github.event.schedule == '0 8 * * *' && vars.INSTAGRAM_DAILY_ENABLED == 'true') ||
+      (github.event_name == 'schedule' && github.event.schedule == '0,10 8 * * *' && vars.INSTAGRAM_DAILY_ENABLED == 'true') ||
       (github.event_name == 'workflow_dispatch' &&
       (inputs.mode == 'queue-status' || (inputs.mode == 'readiness' && github.ref == 'refs/heads/main')))
     runs-on: ubuntu-24.04
