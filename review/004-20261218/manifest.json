@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "rendererVersion": "1.2.0",
+  "instruction": {
+    "id": "004-20261218",
+    "title": "20261218",
+    "text": "Select 50 points evenly distributed on the canvas\n\n1. Select two points\n2. Draw a smooth Bézier curving path between the two points\n3. Find another point that has not been drawn to.\n4. Continue the smooth Bézier curving path to the next point\n5. Loop back to 3 for the rest of the points.",
+    "credit": null
+  },
+  "post": 4,
+  "seed": "test",
+  "variations": 6,
+  "presentation": {
+    "cardStyle": "artwork"
+  },
+  "renderedAt": "2026-12-17T21:53:19.989Z",
+  "source": {
+    "commit": "ee9e9f4652c22289789743da2ca80bc00e7bb413",
+    "dirty": true
+  },
+  "environment": {
+    "node": "v26.8.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "browser": "160.0.8195.19"
+  },
+  "files": [
+    {
+      "name": "00-card.png",
+      "size": 167285,
+      "sha256": "c547b04cab48ce6a4ca2daf1e8222a34a7d30393638bb6f504518e941f4b8e09"
+    },
+    {
+      "name": "01.png",
+      "size": 105603,
+      "sha256": "511427260d5b996f7658c66d066cf85fde55d602f8c2dbd32cb557debfa4e955"
+    },
+    {
+      "name": "02.png",
+      "size": 107079,
+      "sha256": "8947e19ec7e18f5a99eb8473e960f978a4e709c5a9ba971cf2a725047297f7ca"
+    },
+    {
+      "name": "03.png",
+      "size": 102582,
+      "sha256": "7080450f83a30ad491168414c9c1f597489109004974af579b20d12660ac8a91"
+    },
+    {
+      "name": "04.png",
+      "size": 102653,
+      "sha256": "cd3d85619f1a1159fffa6be6247b21e3bbd830e9281c98b64e28ed077e52a999"
+    },
+    {
+      "name": "05.png",
+      "size": 98484,
+      "sha256": "6524da566754cc6ce492d48e855881c863a1d46e8c07d3bb67db8531a38c8340"
+    },
+    {
+      "name": "06.png",
+      "size": 103710,
+      "sha256": "d66e7e2c7c8d512d8ff9a42d602abc83825324114803f8c164bcd42402753e94"
+    },
+    {
+      "name": "caption.txt",
+      "size": 400,
+      "sha256": "02b11e5cb0d583242c21a5c0555fd4dcde7b2a7f4df77bf45338fff9bb840087"
+    },
+    {
+      "name": "contact-sheet.png",
+      "size": 207822,
+      "sha256": "436c68cfcf4584c8bf8325bbd59d8c6f06c861f2d1799be0f05866acb0c78480"
+    }
+  ],
+  "publication": {
+    "status": "unpublished",
+    "publishedAt": null,
+    "url": null
+  }
+}
