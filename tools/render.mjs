@@ -4,9 +4,12 @@
 //   node tools/render.mjs --list
 //
 // Writes <out>/<id>/00-card.png, 01.png ... caption.txt and manifest.json (use a fresh output directory).
-// Set CHROME_PATH to use a specific Chrome/Chromium binary.
+// Set CHROME_PATH to use a specific Chrome/Chromium binary. Without it, if
+// Playwright's own Chromium can't start, the newest headless shell in
+// Playwright's browser cache is used instead (see tools/browser.mjs).
 
 import { chromium } from 'playwright';
+import { launchBrowser } from './browser.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -48,7 +51,7 @@ if (!values.out.trim()) throw new Error('--out must not be empty');
 const out = path.resolve(root, values.out);
 
 const source = gitProvenance(root);
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+const browser = await launchBrowser(chromium);
 try {
 const page = await browser.newPage();
 const errors = [];

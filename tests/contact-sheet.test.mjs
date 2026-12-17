@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { launchBrowser } from '../tools/browser.mjs';
 import { contactSheet } from '../tools/contact-sheet.mjs';
 
 test('contact sheet includes each frame in order and preserves aspect ratio', async () => {
-  const browser = await chromium.launch(process.env.CHROME_PATH
-    ? { executablePath: process.env.CHROME_PATH } : {});
+  const browser = await launchBrowser(chromium);
   try {
     const page = await browser.newPage();
     const frames = await page.evaluate(() => ['#ff0000', '#00ff00', '#0000ff', '#ffff00'].map(color => {
