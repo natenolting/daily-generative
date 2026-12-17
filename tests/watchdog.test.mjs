@@ -18,6 +18,9 @@ function fixture(day, options = {}) {
   const fetcher=async(url,req)=>{
     calls.push({url,req});
     if(url.includes('/variables/'))return Response.json({value:options.disabled?'false':'true'});
+    if(url.includes('/contents/'))return Response.json({encoding:'base64',content:Buffer.from(JSON.stringify({schemaVersion:1,whenEmpty:'pause',entries:options.empty?[]:[{key:'next',instruction:'next'}]})).toString('base64')});
+    if(url.includes('/issues?'))return Response.json([]);
+    if(url.endsWith('/issues'))return Response.json({number:1},{status:201});
     if(url.includes('/runs?'))return Response.json({workflow_runs:options.runs||[]});
     return new Response(null,{status:204});
   };
@@ -60,4 +63,18 @@ test('disabled switch, active lease and workflow, and early time prevent retry',
   const {env,fetcher,calls}=fixture();
   assert.equal((await watchdog(env,new Date('2026-12-17T16:00:00Z'),fetcher)).status,'outside-window');
   assert.equal(calls.length,0);
+});
+
+test('empty queue does not dispatch a publishing run',async()=>{
+  const {env,fetcher,calls}=fixture(null,{empty:true});
+  assert.equal((await watchdog(env,now,fetcher)).status,'queue-empty');
+  assert.ok(!calls.some(c=>c.req.method==='POST'));
+});
+test('after 11 Central missing publication alerts once even with an active run',async()=>{
+  const {env,fetcher,calls}=fixture(null,{runs:[{status:'in_progress'}]});
+  const overdue=new Date('2026-12-17T17:00:00Z');
+  assert.equal((await watchdog(env,overdue,fetcher)).status,'workflow-active');
+  assert.equal((await watchdog(env,overdue,fetcher)).status,'workflow-active');
+  assert.equal(calls.filter(c=>c.url.endsWith('/issues')&&c.req.method==='POST').length,1);
+  assert.ok(!calls.some(c=>c.url.endsWith('/dispatches')));
 });
