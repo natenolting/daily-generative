@@ -127,3 +127,37 @@ npm run instagram:daily -- reconcile
 ```
 
 Use a clean committed checkout. Preview needs no credentials. Check needs `INSTAGRAM_ACCESS_TOKEN`; reconcile additionally needs the four R2 variables. Live publish also requires `INSTAGRAM_DAILY_ENABLED=true`. Never put secret values in command arguments or shell history. Local `.env` files are not automatically loaded.
+
+## Independent Cloudflare watchdog
+
+If GitHub's morning schedule is delayed, its readiness invocation can now also run the existing publisher after 10:15 Central. Publishing results must match the immutable R2 receipt before they are treated as verified (the historical bootstrap post uses its existing receipt). Queue-empty is an intentional pause. The new independent watchdog does not call Meta, does not change the production ledger or artwork, and has no public HTTP route.
+
+### Setup (after the PR is merged)
+
+1. At https://github.com/settings/personal-access-tokens/new create a fine-grained personal access token for only `natenolting/daily-generative`. Choose an expiration and repository permissions: Actions **read and write**, Variables **read**, Contents **read**, Issues **read and write** (Metadata read is automatic). No contents write or administration permissions.
+2. From the local Windows checkout, pull main and deploy using Wrangler:
+
+```powershell
+cd C:\projects\daily-generative
+git switch main
+git pull origin main
+npx wrangler login
+npx wrangler deploy --config cloudflare/wrangler.toml
+npx wrangler secret put GITHUB_TOKEN --config cloudflare/wrangler.toml
+```
+
+Paste the GitHub token only at the interactive secret prompt. Pick the Cloudflare account that owns the existing private `asinterpreted` R2 bucket. The Wrangler config binds that bucket as `ARCHIVE`; do not create a new bucket, enable public access, or copy Instagram/R2 S3 secrets to the Worker.
+
+3. In Cloudflare Workers & Pages, select **asinterpreted-watchdog**. Check Settings/Bindings for ARCHIVE and Settings/Variables and Secrets for the encrypted GITHUB_TOKEN. Enable the Worker by deploying with:
+
+```powershell
+npx wrangler deploy --config cloudflare/wrangler.toml --var WATCHDOG_ENABLED:true
+```
+
+The checked-in config is disabled by default. Include the enable override on subsequent deployments, or they will pause the Worker. To disable, deploy without the override. The existing GitHub `INSTAGRAM_DAILY_ENABLED` switch also prevents recovery dispatches. No new Instagram token is needed. Rotate the fine-grained token before expiry.
+
+4. Verify the cron trigger and logs in the Worker dashboard. Cron is UTC; the code checks actual Chicago time, including DST. The active window is 10:45 through 11:59 Central, with checks every 15 minutes. Check the next eligible scheduled invocation for structured status such as `verified`, `queue-empty`, `recovery-requested`, or `workflow-active`. A dispatched run is only a request, not a verified publication. The next check verifies the ledger and immutable receipt.
+
+At 11:00 or later, if an expected publication still lacks a matching receipt, the Worker attempts to create one assigned GitHub issue for that date. Empty queues are intentional pauses and rely on the morning readiness notification. No repeat request within the same 15-minute slot; an active workflow or ledger lease suppresses dispatch. An uncertain Meta result requests reconcile only. A prior-day unfinished post or inconsistent receipt requires human review. The Worker writes only small watchdog markers under `asinterpreted/watchdog/`; do not expire these during their active day. If GitHub itself is unavailable, the Worker cannot dispatch or deliver a GitHub issue, so monitor Worker execution errors too. This is independent scheduling, not a separate publishing engine.
+
+The existing one-time 003 verifier remains historical. Daily receipt verification is now shared between the publishing action and this Worker. A manual publication can legitimately satisfy the daily receipt check; it is not proof that a scheduled job published on time.
