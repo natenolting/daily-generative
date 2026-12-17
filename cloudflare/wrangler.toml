@@ -1,0 +1,19 @@
+name = "asinterpreted-watchdog"
+main = "watchdog.mjs"
+workers_dev = false
+preview_urls = false
+compatibility_date = "2026-12-01"
+
+[vars]
+WATCHDOG_ENABLED = "false"
+
+[triggers]
+# UTC: the Worker checks actual Chicago local time, including DST.
+crons = ["*/15 15-18 * * *"]
+
+[[r2_buckets]]
+binding = "ARCHIVE"
+bucket_name = "asinterpreted"
+
+[observability]
+enabled = true

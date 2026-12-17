@@ -1,3 +1,4 @@
+import { matchingReceipt } from './publication-receipt.mjs';
 import { mkdir, appendFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
@@ -74,6 +75,22 @@ try {
             config: { ...config, instruction: entry.instruction, variations: entry.variations ?? config.variations, cardStyle: entry.cardStyle ?? config.cardStyle }, entry, store });
         },
       });
+      if (['published', 'already-published'].includes(result.status)) {
+        const persisted = await store.get(`${config.username}/state.json`);
+        const state = persisted && JSON.parse(persisted.bytes.toString('utf8'));
+        const entry = Object.values(state?.days || {}).find(day => day.post === result.post);
+        const key = `${config.username}/archive/post-${String(result.post).padStart(3, '0')}/publication.json`;
+        const archived = await store.get(key);
+        const receipt = archived && JSON.parse(archived.bytes.toString('utf8'));
+        // Post 001 predates the daily publisher and has a separately verified bootstrap receipt.
+        const bootstrap = result.post === config.bootstrap.post && entry?.date === config.bootstrap.date &&
+          entry?.permalink === config.bootstrap.permalink && entry?.manifestSha256 === config.bootstrap.manifestSha256;
+        if (!bootstrap && !matchingReceipt(entry, receipt, entry?.date))
+          throw new Error('Publishing result lacks a matching durable receipt; inspect the ledger and reconcile before retrying');
+        result.receiptVerified = true;
+      } else if (mode === 'publish' && result.status !== 'queue-empty') {
+        throw new Error('Daily publishing did not complete: ' + result.status);
+      }
     }
   }
   console.log(JSON.stringify(result, null, 2));

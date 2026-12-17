@@ -26,6 +26,8 @@ on:
       - 'tools/instruction-*.mjs'
       - 'tools/readiness-notification.mjs'
       - 'tools/daily-*.mjs'
+      - 'tools/publication-receipt.mjs'
+      - 'cloudflare/**'
       - 'tools/publishing-store.mjs'
 permissions:
   contents: read
@@ -60,27 +62,42 @@ jobs:
   publish:
     if: >-
       github.ref == 'refs/heads/main' &&
-      ((github.event_name == 'schedule' && github.event.schedule == '15,35 10 * * *' && vars.INSTAGRAM_DAILY_ENABLED == 'true') ||
+      ((github.event_name == 'schedule' && (github.event.schedule == '15,35 10 * * *' || github.event.schedule == '0,10 8 * * *') && vars.INSTAGRAM_DAILY_ENABLED == 'true') ||
       (github.event_name == 'workflow_dispatch' && contains(fromJSON('["check","publish","reconcile"]'), inputs.mode)))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
+      - name: Check Chicago publishing window
+        id: window
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != "schedule" ] || [ "$(TZ=America/Chicago date +%H%M)" -ge 1015 ]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "due=false" >> "$GITHUB_OUTPUT"
+            echo "Publishing not yet due."
+          fi
       - uses: actions/checkout@v4
+        if: steps.window.outputs.due == 'true'
         with:
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
+        if: steps.window.outputs.due == 'true'
         with:
           node-version: '22'
           cache: npm
       - run: npm ci
+        if: steps.window.outputs.due == 'true'
       - run: npx playwright install --with-deps chromium
-        if: github.event_name == 'schedule' || inputs.mode == 'publish'
+        if: steps.window.outputs.due == 'true' && (github.event_name == 'schedule' || inputs.mode == 'publish')
       - run: npm test
-        if: github.event_name == 'schedule' || inputs.mode == 'publish'
+        if: steps.window.outputs.due == 'true' && (github.event_name == 'schedule' || inputs.mode == 'publish')
       - run: npm run baseline -- check
-        if: github.event_name == 'schedule' || inputs.mode == 'publish'
+        if: steps.window.outputs.due == 'true' && (github.event_name == 'schedule' || inputs.mode == 'publish')
       - name: Run checked publishing mode
+        if: steps.window.outputs.due == 'true'
         id: daily
         run: node tools/daily-instagram.mjs "$DAILY_MODE"
         env:
