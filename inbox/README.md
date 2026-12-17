@@ -2,6 +2,14 @@
 
 Drop new instructions here, one Markdown file each. The weekly drafting run picks up every file in this folder (except this README), writes a `draw()` for it, renders test frames, and opens a pull request for you to review.
 
+## Quick start
+
+Run `npm run inbox:new`. It asks for the slug (suggesting the next `NNN-YYYYMMDD`), title, instruction, notes and credit, then writes a valid `inbox/<slug>.md`. Or skip the questions:
+
+```sh
+npm run inbox:new -- my-slug --title "Arcs" --quote "Arcs from the four corners." --notes "sparse" --credit "Instruction by …"
+```
+
 ## File format
 
 Name the file with a short slug, which becomes the instruction's id, e.g. `inbox/arcs-from-corners.md`:

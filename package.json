@@ -4,6 +4,7 @@
   "scripts": {
     "render": "node tools/render.mjs",
     "test": "node --test tests/*.test.mjs",
+    "inbox:new": "node tools/inbox-new.mjs",
     "inbox:validate": "node tools/inbox.mjs",
     "archive": "node tools/archive.mjs",
     "queue": "node tools/queue.mjs",
