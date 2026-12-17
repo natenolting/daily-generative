@@ -3,6 +3,7 @@
   "whenEmpty": "pause",
   "entries": [
     { "key": "002-20261215", "instruction": "002-20261215" },
-    { "key": "003-20261217", "instruction": "003-20261217" }
+    { "key": "003-20261217", "instruction": "003-20261217" },
+    { "key": "004-20261218", "instruction": "004-20261218" }
   ]
 }
