@@ -13,9 +13,9 @@
   "presentation": {
     "cardStyle": "artwork"
   },
-  "renderedAt": "2026-12-18T16:31:59.601Z",
+  "renderedAt": "2026-12-18T16:46:56.142Z",
   "source": {
-    "commit": "a7e4c16c6ca461016d6d735cba5e94f20ee8a2db",
+    "commit": "1f5d3ae9ad7a9bda155a60cd5b135dd12dcd2914",
     "dirty": true
   },
   "environment": {
@@ -32,33 +32,33 @@
     },
     {
       "name": "01.png",
-      "size": 387580,
-      "sha256": "ca6494e04eca6cbbf471fac56c4089b078a3c0bede28c13dfcacd060db17a1b9"
+      "size": 210063,
+      "sha256": "068d62209e4bb8ef3e17008ee7e03c709b4a8f38d614e5e9facbd4ec6e43999e"
     },
     {
       "name": "02.png",
-      "size": 379499,
-      "sha256": "d732bfdffd3ba0ae4c9d6a8eedae4db7cd3a2dad3f386788a880783db452ad8c"
+      "size": 209532,
+      "sha256": "25df5038bff279250af3c1f8f25d3e5851a75f58550b242c898301c0b0082ea2"
     },
     {
       "name": "03.png",
-      "size": 391020,
-      "sha256": "cbbf6172161d35162e2a6291c5e12d8a10cd87504a9d78a7da3fdcc5dc797528"
+      "size": 219610,
+      "sha256": "ec3e11e36b78430021c1e69e3e39047a54425ac5c2db34271024f1d5037ed564"
     },
     {
       "name": "04.png",
-      "size": 382723,
-      "sha256": "805cc32ba410d229198cbc5f4faa086355a3cd4c3319491f8ffd3f2681014e8a"
+      "size": 222922,
+      "sha256": "e2bc5751babffbcd10b3e81e063271b8e5dfc4e92d0426c38e1bde360425bb86"
     },
     {
       "name": "05.png",
-      "size": 369598,
-      "sha256": "4571c98ef605164340e9cf83cd518809a9fbfbd8b88af71d37c770fd768ef15a"
+      "size": 205598,
+      "sha256": "4bf4ee08bbf01ee1891977ced673ea6f4043e5e5273d760d3a5b79f4d934eb0b"
     },
     {
       "name": "06.png",
-      "size": 376771,
-      "sha256": "a55d1e982c5f10731bdd6ef04ce9e93363be4e2a7ebc5bc09c19ee8985e22786"
+      "size": 210469,
+      "sha256": "888edd9a92116df52cea49bbb9cb678875434753e7ae102a14f782e328f32d1f"
     },
     {
       "name": "caption.txt",
@@ -67,8 +67,8 @@
     },
     {
       "name": "contact-sheet.png",
-      "size": 520101,
-      "sha256": "30defc26ae843b3d211c8911c990dfabdcfb374b476eba797d8770b45ca03614"
+      "size": 373057,
+      "sha256": "ae148ad08b5ff65131d95cb1d80cf577636fb8a9c05746cf2cca56b54613b496"
     }
   ],
   "publication": {

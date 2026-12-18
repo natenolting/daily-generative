@@ -14,14 +14,12 @@ const thin = 0.005 * 1215, thick = 0.02 * 1215;
 // Each segment is one closed outline: one side forward, the other back.
 function segments(seed) {
   const shapes = [];
-  let blend = null;
   instruction.draw({
     DIFFERENCE: 'difference', CLOSE: 'close', push() {}, pop() {}, noStroke() {}, fill() {},
-    blendMode(mode) { blend = mode; },
+    blendMode() { throw new Error('005 draws plain white, without blending'); },
     drawingContext: { beginPath() {}, rect() {}, clip() {} },
     beginShape() { shapes.push([]); }, vertex(x, y) { shapes.at(-1).push([x, y]); }, endShape() {},
   }, context.makeRng(seed));
-  assert.equal(blend, 'difference');
   return shapes.map(v => {
     const n = v.length / 2, mid = (a, b) => ({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 });
     return { from: mid(v[0], v.at(-1)), to: mid(v[n - 1], v[n]), startWidth: Math.hypot(v[0][0] - v.at(-1)[0], v[0][1] - v.at(-1)[1]), vertices: v };

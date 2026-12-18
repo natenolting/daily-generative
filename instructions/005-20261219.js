@@ -85,9 +85,6 @@ INSTRUCTIONS.push({
     p.push();
     p.noStroke();
     p.fill('#ffffff');
-    // White difference inverts where outlines cross, so overlaps turn back
-    // to black.
-    p.blendMode(p.DIFFERENCE);
     for (const shape of shapes) {
       p.beginShape();
       for (const [x, y] of shape) p.vertex(x, y);
