@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import sharp from 'sharp';
+import jpeg from 'jpeg-js';
+import { PNG } from 'pngjs';
 import { verifyPackage } from './archive.mjs';
 import { sha256 } from './manifest.mjs';
 
@@ -16,14 +17,33 @@ export async function renderDailyPackage({ root, output, config, entry }) {
   return path.join(output, instruction);
 }
 
+/**
+ * Convert a PNG to a baseline JPEG for Instagram: transparency flattened onto
+ * black, quality 95, no chroma subsampling (4:4:4). Pure JavaScript, so it
+ * needs no native image library.
+ * @param {Buffer} pngBytes
+ * @returns {Buffer}
+ */
+export function toJpeg(pngBytes) {
+  const { width, height, data } = PNG.sync.read(pngBytes);
+  for (let i = 0; i < data.length; i += 4) {
+    const alpha = data[i + 3];
+    if (alpha === 255) continue;
+    data[i] = Math.round(data[i] * alpha / 255);
+    data[i + 1] = Math.round(data[i + 1] * alpha / 255);
+    data[i + 2] = Math.round(data[i + 2] * alpha / 255);
+    data[i + 3] = 255;
+  }
+  return Buffer.from(jpeg.encode({ width, height, data }, 95).data);
+}
+
 export async function makeJpegs(dir, files, count) {
   const result = [];
   await mkdir(path.join(dir, 'delivery'), { recursive: true });
   for (let i = 0; i <= count; i++) {
     const source = i === 0 ? '00-card.png' : `${String(i).padStart(2, '0')}.png`;
     const name = source.replace('.png', '.jpg');
-    const bytes = await sharp(files.get(source)).flatten({ background: '#000000' })
-      .jpeg({ quality: 95, chromaSubsampling: '4:4:4', progressive: false }).toBuffer();
+    const bytes = toJpeg(files.get(source));
     if (bytes.length > 8 * 1024 * 1024) throw new Error('JPEG exceeds Instagram delivery limit');
     await writeFile(path.join(dir, 'delivery', name), bytes);
     result.push({ name, bytes, sha256: sha256(bytes) });
