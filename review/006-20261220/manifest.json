@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "rendererVersion": "1.2.0",
+  "instruction": {
+    "id": "006-20261220",
+    "title": "20261220",
+    "text": "Pick 1000 points on the canvas\nDraw between them with non-straight lines\nNo lines can cross one another",
+    "credit": null
+  },
+  "post": 6,
+  "seed": "test",
+  "variations": 6,
+  "presentation": {
+    "cardStyle": "artwork"
+  },
+  "renderedAt": "2026-12-18T23:04:16.726Z",
+  "source": {
+    "commit": "c1f91d1f9406dafd3887039fa1e67a45e09bd6a0",
+    "dirty": true
+  },
+  "environment": {
+    "node": "v26.8.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "browser": "160.0.8195.19"
+  },
+  "files": [
+    {
+      "name": "00-card.png",
+      "size": 89873,
+      "sha256": "55ef42cb2117b9410f4a5d3fffee8698c0bab519ba76484c3633ac22d9043323"
+    },
+    {
+      "name": "01.png",
+      "size": 312612,
+      "sha256": "e257a98e5b4da8716c27041dee8a8474ed2fabe03bec645c797db8b981db0391"
+    },
+    {
+      "name": "02.png",
+      "size": 313916,
+      "sha256": "6db6b17241e56a04dc8b8bb2bc6b27d03093a14e54bea4bd6f4f15b066f3cd22"
+    },
+    {
+      "name": "03.png",
+      "size": 310645,
+      "sha256": "f8514473d2aaac080585b3c0d317b499f4f4431671a704982d7dfa54ea5f5428"
+    },
+    {
+      "name": "04.png",
+      "size": 313647,
+      "sha256": "4e2ec97ff494fde34b55461551c7a15c8be8600b8b72ff5f10431cd5af29a7be"
+    },
+    {
+      "name": "05.png",
+      "size": 312847,
+      "sha256": "d60b1339d5f87baaf3d2ae2a93caa4e37300560a7f0983626d8c9eae0f3704a4"
+    },
+    {
+      "name": "06.png",
+      "size": 313211,
+      "sha256": "8856e8add504ad3a673438ab5ff020c0d354a91dcf0ca385574ed2a5a5ef385f"
+    },
+    {
+      "name": "caption.txt",
+      "size": 213,
+      "sha256": "f5ac857ab13eaf17f9732b7a3cb4ba63d1c1387d8616ae22337289429d3018c3"
+    },
+    {
+      "name": "contact-sheet.png",
+      "size": 404542,
+      "sha256": "bf8a7c8528593ca996ddc14a40e837b9a990ddddcdb6f0b88ff9fdcbe48cb298"
+    }
+  ],
+  "publication": {
+    "status": "unpublished",
+    "publishedAt": null,
+    "url": null
+  }
+}

@@ -1,0 +1,9 @@
+No. 006 — 20261220
+
+"Pick 1000 points on the canvas
+Draw between them with non-straight lines
+No lines can cross one another"
+
+Executed 6 times · seed test
+
+#generativeart #creativecoding #p5js #instructionart

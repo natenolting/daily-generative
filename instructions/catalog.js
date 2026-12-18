@@ -9,4 +9,5 @@ const INSTRUCTION_CATEGORIES = Object.freeze({
   '003-20261217': ['Geometry', 'Circles', 'Grids', 'Repetition', 'Randomness'],
   '004-20261218': ['Geometry', 'Curves', 'Lines', 'Randomness'],
   '005-20261219': ['Geometry', 'Curves', 'Lines', 'Randomness'],
+  '006-20261220': ['Curves', 'Arcs', 'Lines', 'Randomness'],
 });
