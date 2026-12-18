@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { launchBrowser } from '../tools/browser.mjs';
 
 test('vector exports are deterministic, valid SVG and do not alter normal rendering', async () => {
-  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+  const browser = await launchBrowser(chromium);
   try {
     const page = await browser.newPage();
     await page.goto(new URL('../index.html', import.meta.url).href);

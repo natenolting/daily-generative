@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { launchBrowser } from './browser.mjs';
 import { mkdir, writeFile, rm } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -18,7 +19,7 @@ const { manifest, files } = await verifyPackage(path.resolve(positionals[0]));
 const source = gitProvenance(root);
 if (source.dirty !== false || !source.commit) throw new Error('Print rendering requires a clean Git checkout');
 const dest = path.resolve(values.out);
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+const browser = await launchBrowser(chromium);
 try {
   const page = await browser.newPage();
   await page.goto(pathToFileURL(path.join(root, 'index.html')).href);

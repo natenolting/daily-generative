@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { launchBrowser } from '../tools/browser.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const baseline = JSON.parse(await readFile(new URL('./history-baseline.json', import.meta.url), 'utf8'));
@@ -36,8 +37,7 @@ test('historical artwork matches archived source in the same browser', async () 
       await mkdir(path.dirname(target), { recursive: true });
       await writeFile(target, bytes);
     }
-    browser = await chromium.launch(process.env.CHROME_PATH
-      ? { executablePath: process.env.CHROME_PATH } : {});
+    browser = await launchBrowser(chromium);
     const oldPage = await browser.newPage();
     const newPage = await browser.newPage();
     for (const [page, folder] of [[oldPage, dir], [newPage, root]]) {

@@ -1,14 +1,14 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { launchBrowser } from '../tools/browser.mjs';
 
 let browser, page;
 const errors = [];
 const ids = ['grid-walk', 'bands', 'nearest', '20261214', '002-20261215', '003-20261217'];
 
 before(async () => {
-  browser = await chromium.launch(process.env.CHROME_PATH
-    ? { executablePath: process.env.CHROME_PATH } : {});
+  browser = await launchBrowser(chromium);
   page = await browser.newPage();
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(new URL('../index.html', import.meta.url).href);
