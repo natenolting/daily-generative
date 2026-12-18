@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "rendererVersion": "1.2.0",
+  "instruction": {
+    "id": "005-20261219",
+    "title": "20261219",
+    "text": "Pick 50 points evenly distributed across the canvas\nPick a point to start\nDraw a smooth Bézier curve from the starting point to the point furthest away, point A\n\n1. From point A, pick a point the furthest away that has not been drawn, point B.\n2. Draw a smooth Bézier curve from point A to point B.\n3. Pick a point furthest away from B that has not been drawn to for the new point A.\n   Loop back to 1 for the remainder of points.",
+    "credit": null
+  },
+  "post": 5,
+  "seed": "test",
+  "variations": 6,
+  "presentation": {
+    "cardStyle": "artwork"
+  },
+  "renderedAt": "2026-12-18T16:31:59.601Z",
+  "source": {
+    "commit": "a7e4c16c6ca461016d6d735cba5e94f20ee8a2db",
+    "dirty": true
+  },
+  "environment": {
+    "node": "v26.8.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "browser": "160.0.8195.19"
+  },
+  "files": [
+    {
+      "name": "00-card.png",
+      "size": 201273,
+      "sha256": "e2db254a6d08578bcc393eae82ac018cb9039fa525cc882d935b556ea297f594"
+    },
+    {
+      "name": "01.png",
+      "size": 387580,
+      "sha256": "ca6494e04eca6cbbf471fac56c4089b078a3c0bede28c13dfcacd060db17a1b9"
+    },
+    {
+      "name": "02.png",
+      "size": 379499,
+      "sha256": "d732bfdffd3ba0ae4c9d6a8eedae4db7cd3a2dad3f386788a880783db452ad8c"
+    },
+    {
+      "name": "03.png",
+      "size": 391020,
+      "sha256": "cbbf6172161d35162e2a6291c5e12d8a10cd87504a9d78a7da3fdcc5dc797528"
+    },
+    {
+      "name": "04.png",
+      "size": 382723,
+      "sha256": "805cc32ba410d229198cbc5f4faa086355a3cd4c3319491f8ffd3f2681014e8a"
+    },
+    {
+      "name": "05.png",
+      "size": 369598,
+      "sha256": "4571c98ef605164340e9cf83cd518809a9fbfbd8b88af71d37c770fd768ef15a"
+    },
+    {
+      "name": "06.png",
+      "size": 376771,
+      "sha256": "a55d1e982c5f10731bdd6ef04ce9e93363be4e2a7ebc5bc09c19ee8985e22786"
+    },
+    {
+      "name": "caption.txt",
+      "size": 542,
+      "sha256": "40dc2b0973ade3823a36d875cdd17d74d2754a7a0e2bc4378d06bb6d5ca30066"
+    },
+    {
+      "name": "contact-sheet.png",
+      "size": 520101,
+      "sha256": "30defc26ae843b3d211c8911c990dfabdcfb374b476eba797d8770b45ca03614"
+    }
+  ],
+  "publication": {
+    "status": "unpublished",
+    "publishedAt": null,
+    "url": null
+  }
+}
