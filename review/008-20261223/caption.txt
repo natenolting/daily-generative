@@ -1,0 +1,7 @@
+No. 008 — 10000 triangles
+
+"10000 triangles. Triangle edges and stroke can not overlap. Triangle can be drawn inside other triangle."
+
+Executed 6 times · seed test
+
+#generativeart #creativecoding #p5js #instructionart

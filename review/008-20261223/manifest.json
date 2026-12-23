@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "rendererVersion": "1.2.0",
+  "instruction": {
+    "id": "008-20261223",
+    "title": "10000 triangles",
+    "text": "10000 triangles. Triangle edges and stroke can not overlap. Triangle can be drawn inside other triangle.",
+    "credit": null
+  },
+  "post": 8,
+  "seed": "test",
+  "variations": 6,
+  "presentation": {
+    "cardStyle": "artwork"
+  },
+  "renderedAt": "2026-12-23T14:13:14.569Z",
+  "source": {
+    "commit": "9808387c4515889e26d8bfc393b310f64ab6ec9c",
+    "dirty": true
+  },
+  "environment": {
+    "node": "v26.8.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "browser": "160.0.8195.19"
+  },
+  "files": [
+    {
+      "name": "00-card.png",
+      "size": 88599,
+      "sha256": "658e099fc4dff7558f210ec77a225239ad2f47d3afbef01b6bb7bc557fe30ccc"
+    },
+    {
+      "name": "01.png",
+      "size": 1324029,
+      "sha256": "300efd651d4b0d55951dfa4858ab07645b71ce2aac4cfe939e76115d4ab2e4a4"
+    },
+    {
+      "name": "02.png",
+      "size": 1342031,
+      "sha256": "8253c33b2c32bcf70c85e8cfe3bb63b4a0deb85e92f2d682e6629442f7b82d83"
+    },
+    {
+      "name": "03.png",
+      "size": 1370142,
+      "sha256": "d5837a39da354366536f19702581a888725a20199e749759af3543706c4ce849"
+    },
+    {
+      "name": "04.png",
+      "size": 1334487,
+      "sha256": "e40f90354b6104daadae32f4b951fef42d79d93e6b183abcf1cde31ecb4dcedb"
+    },
+    {
+      "name": "05.png",
+      "size": 1358165,
+      "sha256": "0a5046ffd45f084454ac422422590cd8ebea4127080b29b7a522775f6f54f5e2"
+    },
+    {
+      "name": "06.png",
+      "size": 1346513,
+      "sha256": "128037c34ccca6c2924346dc0666e4799e17e7de79f61f98cd0771cbdc0d2323"
+    },
+    {
+      "name": "caption.txt",
+      "size": 221,
+      "sha256": "ad1d75cf509c904ded97ccb83d930a96e7f64ac70f045d5b0cd68f940e70999a"
+    },
+    {
+      "name": "contact-sheet.png",
+      "size": 874459,
+      "sha256": "84509e50ee3cec1800ffeeac188c79ee574d800a03293c70f4a8b03af2c3c14e"
+    }
+  ],
+  "publication": {
+    "status": "unpublished",
+    "publishedAt": null,
+    "url": null
+  }
+}
