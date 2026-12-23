@@ -1,7 +1,0 @@
-No. 007 — 1000 triangles
-
-"1000 triangles of various sizes, they can touch but not overlap."
-
-Executed 6 times · seed test
-
-#generativeart #creativecoding #p5js #instructionart
