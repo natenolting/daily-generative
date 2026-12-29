@@ -45,6 +45,7 @@ Rules for `draw(p, rng)`:
 - No state outside the function; no `setup`/`draw` loop, no async, no DOM. Should render in well under a second.
 - `text` is the instruction **verbatim**. Never polish or extend Nate's wording.
 - Read the instruction literally first. Where it's open, make a deliberate choice and let `rng` vary only what the instruction leaves free; note every choice in the PR. `Notes:` from the inbox steer the choices but are never published.
+- Check `Notes:` for `Interpretation: loose` or `Interpretation: tight` (no marker means tight). **Tight:** take the closest, plainest reading of each open point. **Loose:** act like one of LeWitt's installers and take a bold, surprising reading of the open points (structure, scale, what the "things" are, how `rng` varies the result). In both modes the quote's actual words stay hard rules, checked in code. Name the mode in the PR and explain each bold choice.
 - Every seed must produce a valid execution of the instruction, not just most of them. Check counts, overlaps and "not touching"-style constraints in code.
 
 ## Weekly drafting run

@@ -26,8 +26,15 @@ Credit: Instruction by Sol LeWitt
 
 - **`# Title`**: optional. The drafter names it if you leave it out.
 - **`> quote`**: required. The instruction exactly as it should appear on the card and in the caption. Vague is fine; the drafter makes the open decisions.
-- **`Notes:`**: optional, never published. Mood, colours, constraints, things to avoid.
+- **`Notes:`**: optional, never published. Mood, colours, constraints, things to avoid. Add `Interpretation: loose` or `Interpretation: tight` anywhere in the notes to set how freely the drafter reads the quote (see below).
 - **`Credit:`**: optional. Shown on the card and in the caption, for instructions that aren't yours.
+
+## Loose or tight
+
+- **tight** (the default): the drafter takes the closest, safest reading of the quote. Open points get plain choices, and seeds vary only small things.
+- **loose**: the drafter acts like one of LeWitt's installers and takes a bold reading of the open points, aiming to surprise. The quote's actual words are still hard rules (counts, "not touching", and so on).
+
+Either way, the PR lists every choice and why.
 
 ## What happens next
 
