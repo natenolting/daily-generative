@@ -1,0 +1,8 @@
+No. 010 — Clusters
+
+"1. Create a cluster of 100 shapes, including triangles, circles, and diamonds. Tightly pack the shapes without overlapping any other shape in the cluster. This cluster can not overlap any other cluster.
+   Repeat #1 nine times"
+
+Executed 6 times · seed test
+
+#generativeart #creativecoding #p5js #instructionart
