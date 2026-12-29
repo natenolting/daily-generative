@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "rendererVersion": "1.2.0",
+  "instruction": {
+    "id": "010-20261228",
+    "title": "Clusters",
+    "text": "1. Create a cluster of 100 shapes, including triangles, circles, and diamonds. Tightly pack the shapes without overlapping any other shape in the cluster. This cluster can not overlap any other cluster.\n   Repeat #1 nine times",
+    "credit": null
+  },
+  "post": 10,
+  "seed": "test",
+  "variations": 6,
+  "presentation": {
+    "cardStyle": "artwork"
+  },
+  "renderedAt": "2026-12-29T18:29:55.441Z",
+  "source": {
+    "commit": "4ec8388d89a0945fc237fcf1e9c99d844358bb9f",
+    "dirty": true
+  },
+  "environment": {
+    "node": "v26.8.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "browser": "160.0.8195.19"
+  },
+  "files": [
+    {
+      "name": "00-card.png",
+      "size": 140949,
+      "sha256": "f0aeab45d91532b05ab20e6dbb6f658ba0493e57bacf3c9d112429f5cead90b8"
+    },
+    {
+      "name": "01.png",
+      "size": 344520,
+      "sha256": "4957a6a93dfbdf66ead5dfed1069465b48cc901623e45dba5bf3caba138bed45"
+    },
+    {
+      "name": "02.png",
+      "size": 333798,
+      "sha256": "767f3eddffe54ab4b118a24d4ec7c2799dba698765e96c282b6c8001908049a3"
+    },
+    {
+      "name": "03.png",
+      "size": 355193,
+      "sha256": "c501a64ee0f03f94387358a0c206c9ea2551ba3a952116405e4d54f533943566"
+    },
+    {
+      "name": "04.png",
+      "size": 344850,
+      "sha256": "a9f01a14a729864cda00e062eb02b6daf7c5f1ba9280ded51d9cb1acb9c03d8c"
+    },
+    {
+      "name": "05.png",
+      "size": 337910,
+      "sha256": "685494e777c808b26c237975a6b2fb54231b983dce6e2761dd25d52dbfd03ecc"
+    },
+    {
+      "name": "06.png",
+      "size": 355122,
+      "sha256": "347e30c5584e2bf24da04f10bcc7c23c9373e7fcbbbf95e80303c32c2de870f9"
+    },
+    {
+      "name": "caption.txt",
+      "size": 336,
+      "sha256": "6d3ae7ff41ff94d18597ac53b257207d10077c0f21588daf0c42d80894ad4065"
+    },
+    {
+      "name": "contact-sheet.png",
+      "size": 389807,
+      "sha256": "93f50687591920b6adbb302cd27a13cc7219d013d63afb6c67ed69a0bc5b2a34"
+    }
+  ],
+  "publication": {
+    "status": "unpublished",
+    "publishedAt": null,
+    "url": null
+  }
+}

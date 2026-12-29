@@ -1,7 +1,0 @@
-No. 009 — 10000 non circular shapes
-
-"Draw 10000 non circular shapes. Shapes edges and stroke can not overlap but can be drawn inside each other."
-
-Executed 6 times · seed test
-
-#generativeart #creativecoding #p5js #instructionart
