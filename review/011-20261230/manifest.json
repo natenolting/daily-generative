@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "rendererVersion": "1.2.0",
+  "instruction": {
+    "id": "011-20261230",
+    "title": "Satilites",
+    "text": "Create a large cluster of 1000 organic shapes. Tightly pack the shapes without overlapping any other shape in the cluster.\nCreate a small cluster of 100 organic shapes. Tightly pack the shapes without overlapping any other shape in the cluster. This cluster can not overlap any other cluster.\nRepeat the last instruction 9 times.",
+    "credit": null
+  },
+  "post": 11,
+  "seed": "test",
+  "variations": 6,
+  "presentation": {
+    "cardStyle": "artwork"
+  },
+  "renderedAt": "2026-12-29T19:12:58.244Z",
+  "source": {
+    "commit": "6e87b9bdac477d92610610650c41345c58877495",
+    "dirty": true
+  },
+  "environment": {
+    "node": "v26.8.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "browser": "160.0.8195.19"
+  },
+  "files": [
+    {
+      "name": "00-card.png",
+      "size": 184126,
+      "sha256": "5918229550ee8946dd4ac28221e12d43ffcbfe259a21a88be20c38a6f3ad0e40"
+    },
+    {
+      "name": "01.png",
+      "size": 455302,
+      "sha256": "5a6d683ac6d5dcb83a82176fde998150ef1f10d023b32391a76a3606e513cbf6"
+    },
+    {
+      "name": "02.png",
+      "size": 454076,
+      "sha256": "13cf381bde5738c17824f23caf1721c3257c8479922e279a2c5bccb25388b638"
+    },
+    {
+      "name": "03.png",
+      "size": 450739,
+      "sha256": "e65f978c8940ce73d32517912eec3208f684fa1565a812543d93e3e7f8ff26c6"
+    },
+    {
+      "name": "04.png",
+      "size": 453811,
+      "sha256": "ab3d4cb5b47a62870ee782ce78cf010847161978b347613ca693e21a33d90b46"
+    },
+    {
+      "name": "05.png",
+      "size": 423867,
+      "sha256": "c7c74e5cf7dbdf80b8e021115163f98f5a9e452c0dd1cad0bc8be6d68e3afcff"
+    },
+    {
+      "name": "06.png",
+      "size": 428541,
+      "sha256": "d91b61c1d0763a76013c4f53d2edafb41fdc7e8cafaf33e0fd0720fab0e868cc"
+    },
+    {
+      "name": "caption.txt",
+      "size": 440,
+      "sha256": "e1b260ce605c6334c6c2df0986f017a2485bd2733827161317a56b5c563cde3e"
+    },
+    {
+      "name": "contact-sheet.png",
+      "size": 441322,
+      "sha256": "1438b7d6e090430db9581eae3321e863bfe92babd6bac50abdc3d4ecc6863085"
+    }
+  ],
+  "publication": {
+    "status": "unpublished",
+    "publishedAt": null,
+    "url": null
+  }
+}

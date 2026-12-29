@@ -1,0 +1,9 @@
+# 011-20261230 review
+
+Render command: `node tools/render.mjs 011-20261230 --seeds 6 --post 11 --out review --contact-sheet --card-style artwork`.
+
+Seed `test`; preview post 11; one instruction card and six executions. Post numbering is provisional. Contact sheet and full-size frame 01 inspected.
+
+Interpretation: one large cluster of 1000 organic shapes plus ten small clusters of 100 ("repeat the last instruction 9 times" read as the small cluster plus nine repeats, as in 010): 2000 shapes. An organic shape is a closed blob whose distance from its centre wobbles with four slow waves (2 to 5 lobes, 3% to 18% each), drawn as a 32-point outline with round joins. Sizes vary; all clusters use the same shape sizes, so the small clusters are physically smaller. Packing: each new shape slides along eight random directions and takes the spot closest to its cluster's centre where it fits, always against a neighbour, with a 1 px black gap between strokes. Widths are spread on a log scale between 0.01% and 0.5% of the canvas's average side (0.12 px to 6.1 px), capped so a stroke never fills its shape. Each cluster is kept inside its own circle; the eleven circles are placed in the drawing window at least 12 px apart, so clusters never overlap. If they do not fit, every cluster is rebuilt with smaller shapes.
+
+Validation: tests on 2 seeds (plus a 40-seed sweep of the same checks) cover exactly 2000 shapes; every shape a 32-point outline at least 10% wider one way than another (never round); no two strokes touching and no shape inside another; shapes grouping into exactly eleven clusters, one of 1000 and ten of 100; every shape within 3 px of a neighbour; cluster outlines (convex hulls) that never overlap; everything inside the window. They also check the exact quote and repeatable seeds. A mutation check (negative gap) makes the test fail. Draw time in the renderer is about 0.4 s.
