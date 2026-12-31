@@ -1,7 +1,0 @@
-No. 012 — Accumulation
-
-"Place a point anywhere within a square. Place a second point at a fixed distance from the first. Continue placing points at the same distance from the preceding point, without overlapping any existing point. Connect each point to its predecessor. Continue until no further point can be placed."
-
-Executed 6 times · seed test
-
-#generativeart #creativecoding #p5js #instructionart
