@@ -1,0 +1,7 @@
+No. 013 — Imperfect Repetition
+
+"Draw a horizontal line without the aid of a ruler. Draw another line immediately below it, attempting to reproduce the first line as accurately as possible. Repeat, using only the most recently drawn line as a reference, until the surface is filled."
+
+Executed 6 times · seed test
+
+#generativeart #creativecoding #p5js #instructionart

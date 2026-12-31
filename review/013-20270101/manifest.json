@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "rendererVersion": "1.2.0",
+  "instruction": {
+    "id": "013-20270101",
+    "title": "Imperfect Repetition",
+    "text": "Draw a horizontal line without the aid of a ruler. Draw another line immediately below it, attempting to reproduce the first line as accurately as possible. Repeat, using only the most recently drawn line as a reference, until the surface is filled.",
+    "credit": null
+  },
+  "post": 13,
+  "seed": "test",
+  "variations": 6,
+  "presentation": {
+    "cardStyle": "artwork"
+  },
+  "renderedAt": "2026-12-31T20:41:17.568Z",
+  "source": {
+    "commit": "61965b620e238d45614492d37bfa688e33ca5b20",
+    "dirty": true
+  },
+  "environment": {
+    "node": "v24.14.0",
+    "platform": "win32",
+    "arch": "x64",
+    "browser": "153.0.8010.12"
+  },
+  "files": [
+    {
+      "name": "00-card.png",
+      "size": 141189,
+      "sha256": "a06c30c7c0a29ca28c1e01933eee68a36b9420e6f3e74b97f7e8f59dcbcc2ada"
+    },
+    {
+      "name": "01.png",
+      "size": 996995,
+      "sha256": "32734561e1c3acc59c4bebaee603ee813bce31ed5c1ebab35dc48190aaba5189"
+    },
+    {
+      "name": "02.png",
+      "size": 1028029,
+      "sha256": "97caf9b27ef0003208a73913c8dafceee2928d4734516240d1e9b0b37a60600d"
+    },
+    {
+      "name": "03.png",
+      "size": 937974,
+      "sha256": "5238704d700a65bd8ded439f524819fa014eef0123c5f874c189cdf78a98c821"
+    },
+    {
+      "name": "04.png",
+      "size": 1121149,
+      "sha256": "d00f4f43916511391ded278f9a50615bd55a6a57e972de4c6506557160d3627d"
+    },
+    {
+      "name": "05.png",
+      "size": 963805,
+      "sha256": "71782f9a1983182189d87f464a6744d4f4e675da80678b9769c863096ff16efa"
+    },
+    {
+      "name": "06.png",
+      "size": 1111255,
+      "sha256": "b5af2630e2e700ae8a506ede982ef0830a1cf368c82247edf30c9fb17e89f669"
+    },
+    {
+      "name": "caption.txt",
+      "size": 371,
+      "sha256": "48a68c6b5c1e15895b7740e2ce1efa0571033448a51c4653a5f9950d6fa9ab1d"
+    },
+    {
+      "name": "contact-sheet.png",
+      "size": 974139,
+      "sha256": "e245fb075d8b3d62041bfe1fa797e1fecc9091d992f92384b935ef3e6440bfd5"
+    }
+  ],
+  "publication": {
+    "status": "unpublished",
+    "publishedAt": null,
+    "url": null
+  }
+}
